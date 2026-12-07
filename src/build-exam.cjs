@@ -67,6 +67,7 @@ fs.mkdirSync(path.join(out,'src'),{recursive:true});
 for(const file of sourceFiles){const from=path.join(root,file),to=path.join(out,'src',file);if(path.resolve(from)!==path.resolve(to)){fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to);}}
 console.log('Built standalone site:',Buffer.byteLength(html),'bytes');
 require('./chapter-7-build.cjs')(root,out);
+require('./chapter-15-build.cjs')(root,out);
 console.log('Built question repository:',bank.questions.length,'course questions,',bank.openProblems.length,'open agendas,',units.length,'topic files.');
 console.log('Built educational video library:',videos.length,'lectures.');
 console.log('Built visual proofs:',requiredProofIds.length,'topics,',Object.values(proofData).reduce((n,d)=>n+d.proof.frames.length,0),'inference pictures,',Object.values(proofData).reduce((n,d)=>n+d.challenges.length,0),'examiner extensions.');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A complete interactive reading guide to Alon and Spencer's Chapter 7, with detailed proofs, worked exercises, and seven hands-on examples.">
+  <meta name="description" content="Read Alon and Spencer's Chapter 7 section by section, explore hands-on examples, and practice the proof steps and textbook exercises.">
   <title>Martingales and Tight Concentration · Doctoral Exam Studio</title>
   <!-- chapter styles -->
 </head>
@@ -119,6 +119,17 @@
           \[\frac{f(j+1)}{f(j)}
             =\frac{n-j}{j+1}\,2^{-j}=n^{-1+o(1)}.\]
           <p>Stepping back three times from \(k_0-1\) therefore gives \(\mu=f(k)\ge n^{3-o(1)}\).</p>
+          <div class="lab" id="clique-lab">
+            <p class="lab-kicker">Try it · clique threshold</p>
+            <h3>Find where the expected count falls below one</h3>
+            <p>Pick a graph size and move the clique-size slider through \(k_0\). The expected count averages over random graphs. Its minimum with 1 is an upper bound on the chance that a graph contains a clique of that size.</p>
+            <div class="fields">
+              <label for="clique-n">Graph size \(n\)<select id="clique-n"><option>20</option><option>64</option><option>256</option><option>1024</option><option>65536</option><option>1000000</option></select></label>
+              <label for="clique-j">Clique size \(j\) <output id="clique-j-value">6</output><input id="clique-j" type="range" min="2" max="20" value="6"></label>
+            </div>
+            <div class="controls"><button type="button" class="subtle" id="clique-crossing">Jump to the crossing</button></div>
+            <div class="lab-results" id="clique-result" aria-live="polite"></div>
+          </div>
           <p>Use \(Y\), the maximum number of pairwise edge-disjoint \(k\)-cliques. Changing an edge can destroy at most one member of a packing, so \(Y\) is edge-Lipschitz. Also, \(Y=0\) exactly when there is no \(k\)-clique. A single edge in an almost complete graph can instead affect \(\binom{n-2}{k-2}\) members of the raw clique count.</p>
           <details class="proof" open>
             <summary>Lemma 7.3.1 · why sample, then delete?</summary>
@@ -169,6 +180,21 @@
           <p>Fix a partition of the independent coordinates into reveal blocks. Given the past, compare the forecasts for two different answers to the current block. Couple the unknown coordinates by using the same values in both completions. If the statistic changes by at most \(c_i\) for every such pair, the two forecasts differ by at most \(c_i\). The old forecast is an average of the forecasts for the current answers. Its distance from any of them is at most \(c_i\), which is the increment bound Azuma needs.</p>
           <h3>Adaptive queries and small Bernoulli probabilities</h3>
           <p>Instead of a fixed order, a decision tree can choose its next independent Bernoulli bit based on answers it has already seen. Suppose a bit has success probability \(p_i\) and can change the final statistic by at most \(c_i\). If the two child forecasts differ by \(b\), then \(|b|\le c_i\) and the two centered increments are \((1-p_i)b\) and \(-p_i b\). Their conditional variance is \(p_i(1-p_i)b^2\), at most \(v_i=p_i(1-p_i)c_i^2\).</p>
+          <div class="lab" id="adaptive-lab">
+            <p class="lab-kicker">Try it · a decision tree</p>
+            <h3>Follow the two branches of a rare gate</h3>
+            <p>Let \(Y=B_0\sum_{i=1}^{r} B_i\). The first bit \(B_0\) is the gate, with success probability \(p_0\). The remaining bits are independent and fair. Query the gate first and see how many queries each answer requires.</p>
+            <div class="fields">
+              <label for="gate-p">Gate probability \(p_0\) <output id="gate-p-value">0.10</output><input type="range" min="1" max="99" value="10" id="gate-p"></label>
+              <label for="gate-r">Remaining bits \(r\) <output id="gate-r-value">12</output><input type="range" min="1" max="30" value="12" id="gate-r"></label>
+            </div>
+            <div class="controls" role="group" aria-label="Gate answer">
+              <button type="button" class="subtle" id="gate-zero" aria-pressed="true">Gate is closed</button>
+              <button type="button" class="subtle" id="gate-one" aria-pressed="false">Gate is open</button>
+            </div>
+            <div class="branch-forecast" id="gate-branch" aria-live="polite"></div>
+            <div class="lab-results" id="gate-result" aria-live="polite"></div>
+          </div>
           <p>Bound \(\sum v_i\) along <em>every</em> possible query path by \(\sigma^2\), and let \(C=\max_i c_i\). Theorem 7.4.3 gives</p>
           \[
           \Pr(|Y-\mathbb E Y|>a\sigma)
@@ -185,10 +211,30 @@
           <h2>Find the reveal, then find the cost</h2>
           <h3>Empty bins</h3>
           <p>Throw \(n\) independently placed balls into \(n\) bins. A bin is empty with probability \((1-1/n)^n\), so the expected empty count is \(n(1-1/n)^n=n/e+O(1)\). Moving one ball might empty its old bin and fill its new one; if both happen the effects cancel. The empty count therefore changes by at most one. Exposing one ball at a time gives the \(\sqrt n\) scale.</p>
+          <div class="lab" id="bins-lab">
+            <p class="lab-kicker">Try it · a one-coordinate change</p>
+            <h3>Move one ball and track the empty bins</h3>
+            <p>Choose a ball, then choose its destination. Try moving ball 5 from C to empty bin D. This empties one bin and fills another in the same step.</p>
+            <label class="slide-label" for="balls-select">Ball to move<select id="balls-select"></select></label>
+            <div class="bin-grid" id="bin-grid" role="group" aria-label="Destination bins"></div>
+            <p class="branch-forecast" id="bins-explanation" aria-live="polite"></p>
+            <div class="controls"><button type="button" class="subtle" id="bins-reset">Reset placement</button></div>
+          </div>
           <h3>Norm of a random signed sum</h3>
           <p>For fixed \(\|v_i\|\le1\) and fair independent signs, expose the signs one at a time. The two possible child values of the forecast of \(\|\sum_i\epsilon_i v_i\|\) differ by at most \(2\|v_i\|\), by the reverse triangle inequality. The old forecast is their midpoint. Each increment has magnitude at most \(\|v_i\|\), yielding a sharper bound than using the full range \(2\|v_i\|\).</p>
           <h3>Hamming neighborhoods</h3>
           <p>Let \(X=d_H(Z,A)\) for uniform \(Z\) on the cube. One bit flip changes \(X\) by at most one. If \(\Pr(X=0)\ge\eta\), the lower tail gives \(\mathbb E X\le\lambda\sqrt n\) for \(\lambda=\sqrt{2\log(1/\eta)}\). The upper tail then gives \(\Pr(X&gt;2\lambda\sqrt n)\le\eta\). This argument turns a probability at zero into a statement about the whole neighborhood of \(A\).</p>
+          <div class="lab" id="hamming-lab">
+            <p class="lab-kicker">Try it · Hamming distance</p>
+            <h3>Grow a neighborhood in the four-bit cube</h3>
+            <p>Each of the 16 strings is equally likely. The distance shown under a string is the fewest flips needed to reach any member of \(A\).</p>
+            <div class="fields">
+              <label for="hamming-event">Target set \(A\)<select id="hamming-event"><option value="prefix">First two bits are 0</option><option value="weight">Exactly two 1s</option></select></label>
+              <label for="hamming-radius">Radius <output id="hamming-radius-value">1</output><input type="range" id="hamming-radius" min="0" max="4" value="1"></label>
+            </div>
+            <div class="cube-grid" id="cube-grid" aria-label="Strings and distances"></div>
+            <p class="branch-forecast" id="hamming-result" aria-live="polite"></p>
+          </div>
           <h3>One step of a matching construction</h3>
           <p>Start with a \(D\)-regular graph and keep each edge with probability \(1/D\). The isolated kept edges form a matching. For a fixed vertex \(w\), each of its \(D\) incident edges has probability \(p(1-p)^{2D-2}\) of being this matching edge, and these events are disjoint. Thus its probability of being matched is \(e^{-2}+O(1/D)\). For a vertex \(v\), the expected number of neighbors left unmatched is \(D(1-e^{-2})+O(1)\).</p>
           <p>You can determine the unmatched status of each neighbor \(w\) by checking the \(D\) edges at \(w\). If exactly one is kept, check at most \(D-1\) more edges at its other endpoint. Reuse earlier answers. There are \(O(D^2)\) new queries. A single edge toggle can create or destroy isolated edges involving at most four vertices, so \(C\le4\). Each query contributes \(O(1/D)\) to the variance budget. Theorem 7.4.3 then uses \(\sigma^2=O(D)\) for moderate deviations.</p>
@@ -287,6 +333,22 @@
           <h2>Prove that a large value has a small witness</h2>
           <p>Let \(X=h(Z)\) be 1-Lipschitz in the independent coordinates. An \(f(b)\)-coordinate certificate for \(h(y)\ge b\) is a set \(I\) of at most \(f(b)\) coordinates of \(y\) such that every outcome agreeing on \(I\) already has value at least \(b\). The choice of \(I\) may depend on \(y\).</p>
           <p>Take any low-value point \(z\) with \(h(z)\le b-u\). Change its coordinates in \(I\) to match \(y\), leaving the rest as they were. The repaired point has value at least \(b\), so the value increased by at least \(u\). As one coordinate changes \(h\) by at most one, there were at least \(u\) mismatches on \(I\). Use weight \(1/\sqrt{|I|}\) on \(I\) and zero elsewhere. Every low-value point is now at cost at least \(u/\sqrt{f(b)}\) from \(y\). Apply Talagrand with the low-value set as \(A\).</p>
+          <div class="lab" id="certificate-lab">
+            <p class="lab-kicker">Try it · repair a low point</p>
+            <h3>Turn the certificate into a distance bound</h3>
+            <p>Let \(h\) count 1s in a string. The high point is \(y=11111100\). For the claim \(h(y)\ge b\), the first \(b\) positions certify it. Toggle bits in \(z\), then copy the certificate from \(y\) to see which positions must change.</p>
+            <div class="fields">
+              <label for="certificate-b">High threshold \(b\) <output id="certificate-b-value">4</output><input type="range" min="2" max="6" value="4" id="certificate-b"></label>
+              <label for="certificate-u">Gap \(u\) <output id="certificate-u-value">2</output><input type="range" min="1" max="4" value="2" id="certificate-u"></label>
+            </div>
+            <div class="bit-row" id="certificate-bits" role="group" aria-label="Bits of the point z"></div>
+            <div class="controls">
+              <button type="button" id="certificate-repair">Copy the certificate</button>
+              <button type="button" class="subtle" id="certificate-tight">Set a tight low point</button>
+            </div>
+            <div class="lab-results" id="certificate-result" aria-live="polite"></div>
+            <p class="branch-forecast" id="certificate-message" aria-live="polite"></p>
+          </div>
           \[
           \Pr(X\le b-u)\Pr(X\ge b)\le
           \exp\!\left(-\frac{u^2}{4f(b)}\right).
@@ -383,7 +445,7 @@
       </div>
     </div>
   </main>
-  <footer class="footer"><p>Doctoral Exam Studio · Chapter 7 companion</p><p>Based on Noga Alon and Joel H. Spencer, <cite>The Probabilistic Method</cite>, 4th ed., Wiley, 2016, pp. 103–125.</p></footer>
+  <footer class="footer"><p>Based on Noga Alon and Joel H. Spencer, <cite>The Probabilistic Method</cite>, 4th ed., Wiley, 2016, pp. 103–125.</p><p><a href="../chapter-15/">Chapter 15 reading guide</a> · <a href="../">Doctoral Exam Studio</a></p></footer>
   <!-- chapter interactions -->
 </body>
 </html>

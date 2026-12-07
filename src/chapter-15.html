@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An expanded interactive reading guide to Alon and Spencer Chapter 15, with worked proofs, games, exercises, entropy and the Fano plane.">
+  <title>Codes, Games &amp; Entropy · Doctoral Exam Studio</title>
+  <!-- chapter styles -->
+</head>
+<body>
+  <a class="skip" href="#chapter">Skip to the guide</a>
+  <header class="masthead">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">∴</span> Doctoral Exam Studio</a>
+    <div class="mast-actions"><a href="../textbook/summaries/Chapter_15_Reading_Guide.pdf">Reading PDF</a><button type="button" id="print-guide">Print guide</button></div>
+  </header>
+  <main id="chapter">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">The Probabilistic Method <span> / </span> Chapter 15</p>
+        <h1>Codes, games<br><em>&amp; entropy</em></h1>
+        <p class="lede">Count possible messages, play the adversarial games, and see how entropy turns local constraints into global bounds.</p>
+        <p class="credit">A reading companion to Alon &amp; Spencer, fourth edition</p>
+        <div class="hero-actions"><a class="primary" href="#codes">Start reading</a><a href="#entropy">Go to entropy</a><a href="../textbook/summaries/Chapter_15_Reading_Guide.pdf">Read the expanded PDF</a></div>
+      </div>
+      <figure class="hero-figure channel-example">
+        <div class="channel-row"><span>Sent</span><div aria-label="0 0 0 1 1 1"><b>0</b><b>0</b><b>0</b><b>1</b><b>1</b><b>1</b></div></div>
+        <div class="channel-row"><span>Received</span><div aria-label="0, flipped to 1, 0, 1, 1, 1"><b>0</b><b class="flipped">1</b><b>0</b><b>1</b><b>1</b><b>1</b></div></div>
+        <div class="channel-row decoded"><span>Decoded</span><div aria-label="0 1"><b>0</b><b>1</b></div></div>
+        <figcaption class="hero-caption">One flipped bit. Two correctly decoded bits by majority vote.</figcaption>
+      </figure>
+    </div>
+    <div class="reader">
+      <aside class="contents">
+        <nav aria-label="Chapter contents">
+          <p class="eyebrow">In this chapter</p>
+          <!-- chapter nav -->
+        </nav>
+      </aside>
+      <div class="lessons">
+        <div class="reader-tools" id="reader-tools" hidden>
+          <label class="section-selector" for="chapter-selector">Jump to a section<select id="chapter-selector"></select></label>
+          <div class="view-toggle" role="group" aria-label="Reading view">
+            <button type="button" id="section-view" aria-pressed="true">One section</button>
+            <button type="button" id="whole-view" aria-pressed="false">Whole chapter</button>
+          </div>
+        </div>
+        <!-- chapter lessons -->
+        <nav class="chapter-pager" id="chapter-pager" aria-label="Adjacent sections" hidden></nav>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><p>Based on <cite>The Probabilistic Method</cite>, fourth edition, Chapter 15 and the accompanying probabilistic lens.</p><p><a href="../chapter-7/">Chapter 7 reading guide</a> · <a href="../">Doctoral Exam Studio</a></p></footer>
+  <!-- chapter scripts -->
+</body>
+</html>

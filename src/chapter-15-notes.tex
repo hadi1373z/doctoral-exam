@@ -1,0 +1,441 @@
+%% SECTION codes
+\subsection*{The channel model and the cost of repetition}
+
+A sender wants to convey an \(m\)-bit message through a device that independently flips each transmitted bit with probability \(p\). The sender chooses an encoding \(f:\{0,1\}^m\to\{0,1\}^n\). The receiver sees \(Y=f(X)+E\), where addition is modulo two and \(E\) consists of independent Bernoulli-\(p\) coordinates. A decoding rule \(g\) maps \(Y\) to a message. The rate is \(m/n\), and the error probability is \(\Pr(g(Y)\ne X)\) for uniform \(X\) independent of \(E\).
+
+Take \(p=0.1\). Sending one copy costs one channel use and has error \(0.1\). Sending three copies and voting costs three uses and gives error \(3(0.1)^2(0.9)+(0.1)^3=0.028\). Five copies give
+\[
+ 10(0.1)^3(0.9)^2+5(0.1)^4(0.9)+(0.1)^5=0.00856.
+\]
+Using \(2r+1\) copies per bit can drive the per-bit error toward zero, but the rate \(1/(2r+1)\) tends to zero. Shannon's theorem allows the rate to stay positive as the probability of getting the whole message wrong goes to zero. The encoder treats all \(m\) bits as one message.
+
+\subsection*{Why entropy measures the size of a Hamming ball}
+
+Write \(H_2(x)=-x\log_2 x-(1-x)\log_2(1-x)\), with \(0\log_2 0=0\). There are \(\binom nj\) words at distance \(j\) from a fixed word: choose the positions to flip. For \(j=\lfloor an\rfloor\) and fixed \(0<a<1\), Stirling's formula \(\ln(n!)=n\ln n-n+O(\ln n)\) gives
+\[
+\begin{aligned}
+\ln\binom nj
+&=n\ln n-j\ln j-(n-j)\ln(n-j)+O(\ln n)\\
+&=-n\bigl[a\ln a+(1-a)\ln(1-a)\bigr]+O(\ln n).
+\end{aligned}
+\]
+The three terms of order \(n\ln n\) cancel. Dividing by \(\ln 2\) changes the logarithm base. For \(0<a<1/2\), the binomial coefficients increase up to \(j\), so the ball volume \(V(n,j)=\sum_{b=0}^j\binom nb\) lies between \(\binom nj\) and \((j+1)\binom nj\). The factor \(j+1\) costs \(O(\log n)\) bits. Hence \(\log_2 V(n,j)=nH_2(a)+O(\log n)\).
+
+For eight bits, the radius-one ball has \(1+8=9\) words and the radius-two ball has \(9+28=37\). Translating the center by XOR preserves all distances, which explains why these volumes are independent of the received word. The exponent estimate describes the growth as \(n\) increases at fixed fractional radius.
+
+\subsection*{Shannon achievability by a random codebook}
+
+Fix \(0<p<1/2\) and a positive target rate \(R<1-H_2(p)\). Choose \(a>p\) so close to \(p\) that \(a<1/2\) and \(R+H_2(a)<1\). Take \(m=\lfloor Rn\rfloor\). For each of the \(2^m\) messages, sample its codeword independently and uniformly in the cube. For each received \(y\), accept a message if it is the unique one whose image is within distance \(\lfloor an\rfloor\). If none or several qualify, charge a decoding failure.
+
+There are two bad events. The sent word may fail the distance test. Its distance from \(Y\) is \(|E|\), and since \(|E|\) has mean \(pn\) and variance \(p(1-p)n\), Chebyshev bounds \(\Pr(|E|>an)\) by \(p(1-p)/(n(a-p)^2)\). A Chernoff bound gives exponential decay. Alternately, another message might pass the same test. Condition on the transmitted message, its codeword, and the noise. This fixes \(Y\). Each competing codeword remains uniform and enters its ball with probability \(V(n,\lfloor an\rfloor)/2^n\). A union bound gives
+\[
+\mathbb E_f\Pr(\text{error}\mid f)
+ \le \Pr(|E|>an)+(2^m-1)\frac{V(n,\lfloor an\rfloor)}{2^n}.
+\]
+The second term decays because its base-two exponent is \(n(R+H_2(a)-1)+O(\log n)\). Since the average over codebooks tends to zero, some fixed codebook has error at most this average. Allowing repeated images in the sampling causes no gap in the argument. A competing message with the same image is counted as a collision.
+
+At \(p=0.1\), \(H_2(p)\) is about \(0.469\), so the limiting rate is about \(0.531\). This number describes arbitrarily long blocks. The proof gives existence and a decoder that may have to test every message. It does not place an efficient search bound on finding the code or decoding.
+
+\subsection*{A converse via disjoint decoding sets}
+
+Fix a decoder and let \(D_x=\{y:g(y)=x\}\). The \(D_x\) are disjoint and their sizes sum to \(2^n\). For every \(\delta>0\), there is a typical noise set \(T_n\) of probability \(1-o(1)\) on which every vector has probability at most \(2^{-n(H_2(p)-\delta)}\). Indeed, for an error vector of weight \(j\), its probability is \(p^j(1-p)^{n-j}\). The negative base-two log divided by \(n\) is continuous in \(j/n\) and equals \(H_2(p)\) at \(j/n=p\). Concentration of \(|E|\) supplies the typical set.
+
+For message \(x\), successful typical outcomes lie in \(D_x\cap(f(x)+T_n)\). Each has probability at most \(2^{-n(H_2(p)-\delta)}\). Averaging over messages now gives
+\[
+\Pr(\text{success})\le o(1)+2^{-m}\!\sum_x |D_x|\,2^{-n(H_2(p)-\delta)}
+=o(1)+2^{n(1-H_2(p)+\delta)-m}.
+\]
+If the rate exceeds \(1-H_2(p)\) by a fixed positive margin, choose \(\delta\) smaller than the margin. The success probability tends to zero. This argument explains why merely observing that typical output sets overlap would leave a gap: disjoint decoder regions give a bound on probability mass.
+
+\subsection*{Why the linear version needs only uniform differences}
+
+Choose the \(m\) images of the basis vectors independently and uniformly and extend linearly over \(\mathbb F_2\). The individual images of all messages are generally dependent. For every fixed \(z\ne 0\), however, \(f(z)\) is uniform and independent of \(E\). To see this, choose a coordinate where \(z_i=1\) and condition on all the other basis images and on the noise. The remaining basis image is still uniform, and \(f(z)\) is its translate. The distance from \(f(x)+E\) to \(f(x')\) is \(|E+f(x+x')|\). This is within radius \(\lfloor an\rfloor\) with the same ball probability as before. The bound is uniform in \(x\), and by translation the probability of the two test failures is the same for every \(x\) for each fixed linear encoder. For a selected code with small failure probability the map is injective: a nonzero kernel vector would create a competing label whenever the sent word passes the test.
+
+\subsection*{An oral-exam reconstruction}
+
+Start with the noise weight, then derive the competitor probability by conditioning. State which randomness remains in each term. Finish by averaging over encoders to obtain one deterministic code. For a linear code replace independent codewords with uniform nonzero differences. For a converse start from disjoint decoding regions and bound the probability on each region with typical noise.
+
+\subsection*{Worked example: a seven-bit linear code}
+
+Put the seven nonzero three-bit vectors in the columns of a matrix \(M\), in the order \(001,010,011,100,101,110,111\). A codeword is a vector \(c\in\{0,1\}^7\) satisfying \(Mc=0\) modulo two. Since \(M\) has three independent columns, its kernel has dimension four. We can send one of \(2^4\) messages, at rate \(4/7\), by choosing a bijection from four-bit strings to codewords.
+
+The syndrome of a received word \(y\) is \(My\). If at most one bit was flipped, the syndrome is either zero for a correct word or exactly the column of the flipped bit. For instance, the word with ones at positions \(1,2,3\) and zeros elsewhere is a codeword because \(001+010+011=0\). Flipping position 5 changes the syndrome to \(101\). The receiver looks up that column and flips position 5 back.
+
+Distinct codewords differ by a nonzero kernel vector. A single column is never zero and no two columns sum to zero, so that vector has weight at least three. Thus the radius-one balls are disjoint. They cover the entire cube because there are \(16\) codewords and \(8\) words per ball, giving \(128=2^7\) words. The decoder succeeds exactly when the noise has weight at most one. Under independent flips its success probability is \((1-p)^7+7p(1-p)^6\), about \(0.8503\) when \(p=0.1\). This is a fixed-length example of guaranteed correction of one error. Shannon's theorem concerns an asymptotic sequence that tolerates a number of errors growing with the length.
+
+%% SECTION liar
+\subsection*{Questions, response paths, and chip budgets}
+
+Paul wants to identify a hidden label among \(N\) possibilities with \(q\) yes/no questions. Each question partitions the labels, and its partition can depend on previous answers. Carole may reverse either kind of truthful answer, on at most \(k\) rounds. With no lies Paul can distinguish exactly \(2^q\) labels by assigning each a different truthful answer string of length \(q\).
+
+After some answers each possible label has a chip at level \(i\), where \(i\) is the number of lies it can still afford. For a query \(S\), Yes leaves the chips of \(S\) in place and moves the rest left one level. No does the reverse. Chips sent below level zero disappear. With no questions left, Paul succeeds if every legal path has at most one chip remaining. A path with zero survivors has no legal hidden label.
+
+Suppose four questions remain and the state is \((2,1)\). Two labels have no lies left, and the third has one. Each of the two honest-only labels has one compatible response path. The third has five: one all-truthful path and one for each possible lie round. Even with adaptive queries, the count is five. Once you specify the lie round, the truth at each node, together with the lie instruction for that round, uniquely determines the next node. Conversely the response path and the label tell you exactly where the lies occurred.
+
+\subsection*{The sphere bound from counting leaves}
+
+Let \(b_r(i)=\sum_{j=0}^i\binom rj\), interpreting \(b_r(-1)=0\) and \(\binom rj=0\) for \(j>r\). A chip at level \(i\) with \(r\) questions left has \(b_r(i)\) compatible leaves. The total number of chip-leaf incidences is \(B_r=\sum_i x_i b_r(i)\). If \(B_r>2^r\), two chips must share a leaf. Carole can answer along that leaf, and both labels are compatible with what Paul hears. In the initial state this gives the necessary bound
+\[
+ N\sum_{j=0}^k\binom qj\le 2^q.
+\]
+For \(q=10,k=1\), the bound is \(N\le\lfloor1024/11\rfloor=93\). It rules out a guarantee with ten questions and 100 labels.
+
+The random-play proof reaches the same conclusion. Given any Paul strategy, choose independent fair answers. A fixed chip survives with probability \(2^{-r}b_r(i)\). If the expected survivor count is above one, some path has at least two survivors. The fair answers serve as a distribution over paths. The selected path is legal because it has survivors. The argument for choosing a response online uses the weight below.
+
+\subsection*{An explicit response rule}
+
+Define \(W_r=B_r/2^r\). The identity \(b_r(i)=b_{r-1}(i)+b_{r-1}(i-1)\) comes from separating future lie patterns by whether they lie on the next answer. For any question, the two successor weights satisfy \(W_r=(W_Y+W_N)/2\). Each chip makes the same total contribution to the two branches regardless of which side of the partition Paul chose for it. Carole keeps a branch of larger weight. If the weight began above one, it remains above one at termination. At that point weight equals the survivor count.
+
+For the state \((2,1)\) with four questions remaining, ask about one of the no-lie labels and the one-lie label. Yes gives state \((1,1)\) for three questions. No gives \((2,0)\), since the excluded honest label stays and the one-lie label in the question uses its lie. The weights are \(5/8\) and \(2/8\). Their average is \(7/16\), as predicted.
+
+\subsection*{Why a sphere bound can fail to be sufficient}
+
+Consider five labels with one lie remaining and five questions. The initial weight is \(30/32\). If Paul places \(s\) labels in his first query, the Yes branch has total unnormalized weight \(5s+(5-s)=5+4s\) and the No branch has \(5(5-s)+s=25-4s\). Each branch has capacity \(16\). The two inequalities require \(s\le 11/4\) and \(s\ge 9/4\), so no integer \(s\) works. At the closest splits \(s=2,3\) the branch totals are 13 and 17. Carole takes weight \(17/16\).
+
+The average weight controls the sum of the two branches. Paul needs a partition controlling their maximum. Here changing the question by one label transfers four units of transcript count, which is too coarse. This is the issue the next game avoids using dyadic weights.
+
+\subsection*{How to keep the two types of adaptivity straight}
+
+Paul may change what he asks after each answer. Carole may choose where to spend her lies. For a fixed label and a fixed adaptive tree, there is a bijection between legal lie-position sets and possible leaves for that label. It is the sequence of lie decisions that is fixed in the count, not the sequence of truthful answers at the nodes on every path. This distinction matters in the half liar game, where lying is allowed only at nodes whose truth is No.
+
+\subsection*{Worked example: a full three-question strategy}
+
+With two labels and one lie, give one label the answer word \(YYY\), the other \(NNN\). Ask the same membership question three times. Each word has four possible transcripts, and the two transcript sets partition the eight leaves. Majority vote identifies the label. In chip terms Paul first separates the two level-one chips. After either answer the state is \((1,1)\), with weights \(1+3=4\) in a four-leaf subtree. Repeat the same question. If the two answers agree, the label that has never been contradicted is the only one left. If they differ, the state is \((2,0)\), and a final truthful answer separates the labels.
+
+The same code interpretation works for any nonadaptive strategy. Write down each label's truthful answer string under the fixed questions. Correct identification with \(k\) symmetric lies is equivalent to disjoint radius-\(k\) balls. Distance \(2k+1\) between codewords is sufficient by the triangle inequality. If two words are at distance at most \(2k\), split their differing coordinates into two sets of size at most \(k\) and construct a word that agrees with each center except on one set. This gives a common output, proving necessity. Adaptive questions still have the leaf count, even when there is no single Hamming ball around a truthful path.
+
+%% SECTION tenure
+\subsection*{The rules and the exact dividing line}
+
+The chips sit at levels \(1,\ldots,k\). In each round, Paul partitions the chips into two groups. Carole promotes all chips in one group by one level and removes all chips in the other group. Level zero is tenure. For the version that counts the number tenured, remove a tenured chip from the active game and record it as one permanent point. The game ends after at most \(k\) rounds.
+
+A chip at level \(i\) needs \(i\) consecutive promotions to reach tenure, so fair random choices by Carole give it probability \(2^{-i}\) of getting there. This is true under any adaptive Paul strategy. Conditional on survival so far, the chip lies in one chosen part and a fair branch promotes it with probability \(1/2\). Linearity gives \(W=\sum_i x_i2^{-i}\) as the expected number eventually tenured. The chip outcomes may be dependent.
+
+\subsection*{Derandomize the branch choices}
+
+A promoted chip doubles its weight, and a removed chip contributes zero. If the parts have weights \(a\) and \(b\), the two successor weights are \(2a\) and \(2b\). Their average is \(a+b=W\). When recording tenure points, add those points to the weight on both branches. Carole can keep this combined quantity at most its current value by choosing the smaller successor. At the end it is an integer equal to the payoff. Thus if \(W<1\), she can prevent any tenure, and more generally she holds Paul to at most \(\lfloor W\rfloor\).
+
+For example, one level-one chip and one level-two chip weigh \(3/4\). If Paul separates them, Carole promotes the second chip, keeping weight \(1/2\). If Paul puts both in the same part, Carole promotes the empty part and ends the game. With one chip at each level \(1,\ldots,k\), the sum is \(1-2^{-k}\); having many chips at different levels is compatible with a guaranteed loss for Paul.
+
+\subsection*{Paul's exact splitting lemma}
+
+If the active total is at least one, partition the chips so that each part weighs at least \(1/2\). To construct the split, temporarily fuse two equal chips of weight \(2^{-i}\) into one token of weight \(2^{-(i-1)}\), always preserving the set of original chips represented by each token. Stop once there are two tokens of weight \(1/2\). If this never happens, the final collection contains at most one token of each dyadic size, and its total is at most \(1-2^{-k}\), a contradiction. Assign the two half-weight tokens to different groups and distribute the remaining tokens arbitrarily. Unpack each token entirely in its assigned group.
+
+With eight chips at level three, fuse four pairs into four quarter-weight tokens, then form two half-weight groups. Carole chooses one. At level two there are four chips, split as two and two. Then split two level-one chips into one and one. The branch choices may differ, but a chip reaches tenure. With seven chips at level three the total is \(7/8\) and Carole has the smaller-branch defense.
+
+\subsection*{Why the optimal count is a floor}
+
+Continue fusing equal tokens up to weight one and stop fusing at that weight. The leftover smaller tokens have total less than one, so exactly \(\lfloor W\rfloor\) disjoint bundles of weight one are formed. For each bundle use the preceding splitting lemma on its current descendants until it produces a tenure. In a given round, put the first part from every unfinished bundle into one global group and the second parts into the other global group. Whichever group is promoted, every unfinished bundle keeps weight at least one or finishes that round. For a bundle initially of weight exactly one, the split has two exact half-weight parts. Its promoted weight stays exactly one up to its tenure. Paul can therefore force at least \(\lfloor W\rfloor\) tenures and Carole's rule gives equality.
+
+This is a simultaneous strategy. Running a separate game on one bundle and ignoring the others could allow Carole to remove those other bundles. Joining the parts round by round is what makes all the guarantees hold against the same choices.
+
+%% SECTION balancing
+\subsection*{An adversary reveals a vector before you choose a sign}
+
+There are \(n\) rounds and \(n\) coordinates. The position is \(P_0=0\). At round \(i+1\), Pusher selects \(v\in\{-1,1\}^n\) after seeing the history. Chooser observes \(v\) and selects \(\varepsilon\in\{-1,1\}\), producing \(P_{i+1}=P_i+\varepsilon v\). The payoff to Pusher is \(\max_j |(P_n)_j|\). The value \(\mathrm{VAL}(n)\) is the largest payoff Pusher can force against optimal play.
+
+Let \(S_r\) be a sum of \(r\) independent fair signs and \(S_0=0\). If Chooser plays independent fair signs, one fixed coordinate has the distribution of \(S_n\), since conditional on the past the newly selected coordinate of \(v\) is fixed and its signed value is fair. Coordinates need not be independent of each other. In two dimensions, if the same vector \((1,1)\) is played both times, the two coordinates are always equal.
+
+\subsection*{The upper bound and an explicit choice of sign}
+
+If \(n\Pr(|S_n|>\alpha)<1\), then against any Pusher strategy the probability that some coordinate exceeds \(\alpha\) is below one under random Chooser play. This proves that Pusher cannot force violation. A direct strategy comes from
+\[
+ w_i(x)=\Pr(|x+S_{n-i}|>\alpha),\qquad
+ \Phi_i(P)=\sum_{j=1}^n w_i(P_j).
+\]
+The recurrence \(w_i(x)=(w_{i+1}(x+1)+w_{i+1}(x-1))/2\) implies \(\Phi_i(P)=(\Phi_{i+1}(P+v)+\Phi_{i+1}(P-v))/2\). Chooser takes the smaller value. The final potential is the integer count of coordinates exceeding \(\alpha\), so starting below one guarantees that none do.
+
+The exponential-moment estimate \(\mathbb E e^{\lambda S_n}=(\cosh\lambda)^n\le e^{n\lambda^2/2}\) gives \(\Pr(|S_n|>\alpha)\le 2e^{-\alpha^2/(2n)}\). For \(\alpha=\sqrt{2n\ln(4n)}\), the starting potential is at most \(1/2\). Thus \(\mathrm{VAL}(n)=O(\sqrt{n\ln n})\).
+
+\subsection*{Pusher's lower bound uses the same potential}
+
+Pusher cannot rely on Chooser's sign being fair, so the goal is to make the two successor forecasts close. Given \(P=(x_1,\ldots,x_n)\) after \(i\) rounds, put \(\Delta_j=w_{i+1}(x_j+1)-w_{i+1}(x_j-1)\). The difference between the two next potentials is \(\sum_j v_j\Delta_j\). Pick the signs of \(v_j\) in sequence so that each new summand opposes the sign of the running sum. After adding a term of magnitude \(b\), a previous sum of magnitude \(a\) becomes one of magnitude \(|a-b|\le\max(a,b)\). Induction gives
+\[
+ |\Phi_{i+1}(P+v)-\Phi_{i+1}(P-v)|\le \max_j|\Delta_j|.
+\]
+For example, with differences \(0.4,0.3,-0.2\), choose signs \(+,-,+\). The signed terms total \(-0.1\), so the two forecasts differ by only \(0.1\). The worse branch is \(0.05\) below their average.
+
+\subsection*{Why the round loss is only a single binomial mass}
+
+Set \(m=n-i-1\). Since the position is integral, the condition \(|x+S_m|>\alpha\) can be written \(|x+S_m|\ge L\), where \(L=\lfloor\alpha\rfloor+1\). Shifting \(x-1\) to \(x+1\) advances the right tail by a step of two and retreats the left tail by a step of two. On the parity lattice of \(S_m\), each change affects at most one mass. The changes have opposite signs. Hence their difference in absolute value is at most \(g(m)=2^{-m}\binom m{\lfloor m/2\rfloor}\), the largest individual mass. This also covers \(m=0\).
+
+Both successor potentials are at least the current potential minus \(g(m)/2\). Therefore along every sequence of signs against this strategy,
+\[
+ \Phi_n(P_n)\ge n\Pr(|S_n|>\alpha)-\frac12\sum_{m=0}^{n-1}g(m).
+\]
+Stirling gives \(g(m)\sim\sqrt{2/(\pi m)}\). Summing \(m^{-1/2}\) by integral comparison gives \(\tfrac12\sum_{m=0}^{n-1}g(m)\sim\sqrt{2n/\pi}\). Thus if \(\Pr(|S_n|>\alpha)>c n^{-1/2}\) for a sufficiently large absolute \(c\), the terminal count is positive and Pusher forces \(\mathrm{VAL}(n)>\alpha\).
+
+To extract the scale, take \(\alpha=a\sqrt{n\ln n}\) for \(0<a<1\). At an integer \(j\) of the correct parity with \(j=\alpha+O(\sqrt{n/\ln n})\), Stirling gives
+\[
+ \Pr(S_n=j)=\Theta(n^{-1/2})\exp\bigl(-j^2/(2n)+O(j^4/n^3)\bigr).
+\]
+This follows by applying Stirling to \(2^{-n}\binom n{(n+j)/2}\) and expanding \(H_2((n+j)/(2n))\) at \(1/2\). Summing over the \(\Theta(\sqrt{n/\ln n})\) lattice points in a band just above \(\alpha\) gives a tail at least of order \(n^{-a^2/2}/\sqrt{\ln n}\). This dominates \(n^{-1/2}\). The two potential arguments thus give \(\mathrm{VAL}(n)=\Theta(\sqrt{n\ln n})\).
+
+\subsection*{What each player controls}
+
+Chooser can select the smaller next potential for any vector. Pusher chooses a vector that limits how far below the average either answer can go. The upper proof requires initial potential below one. The lower proof requires enough initial potential to pay for all the round losses. This explains why the upper and lower proofs test different tail probabilities while proving the same order of growth.
+
+%% SECTION nonadaptive
+\subsection*{From set systems to an online discrepancy problem}
+
+Take \(n\) sets \(A_1,\ldots,A_n\) on \(n\) elements. A sign \(\varepsilon_t\) assigned to element \(t\) contributes \(\varepsilon_t\) to the discrepancy of any set that contains it. Let \(v_t=(\mathbf 1_{\{t\in A_j\}})_{j=1}^n\). The signed discrepancy vector is \(P=\sum_{t=1}^n\varepsilon_t v_t\). The worst absolute set discrepancy is \(\|P\|_\infty\).
+
+In the arrival model, the \(t\)-th column \(v_t\) is revealed and the sign must be chosen immediately. Earlier decisions cannot be revised. In the book this is the nonadaptive algorithm problem; the algorithm does see the current column. It is online in the usual terminology. It differs from asking for a fixed sign vector chosen before seeing any columns. It also differs from allowing the algorithm to examine all columns before coloring.
+
+For example, let the four columns be \((1,0,1),(0,1,1),(1,1,0),(1,0,0)\). Signs \(+,-,+,-\) give successive positions \((1,0,1),(1,-1,0),(2,0,0),(1,0,0)\), with final discrepancy one. The maximum over all times on this path is two. The game payoff uses the final discrepancy.
+
+\subsection*{Upper bound with zeros in the columns}
+
+For random Chooser signs, a fixed row receives a fair sign when its current column entry is one, and zero otherwise. The quantity of nonzero entries can depend on earlier signs. In the adaptive game it would be unsafe to condition on the final number of nonzero entries and simply call the result an independent random walk. Instead, for each fixed coordinate and real \(\lambda\), condition on the past. Its next increment \(D_t\) satisfies \(\mathbb E[e^{\lambda D_t}\mid\text{past}]\le e^{\lambda^2/2}\). This is immediate from the value one for a zero entry and \(\cosh\lambda\) for a one entry. Iterating conditional estimates and applying the union bound gives \(2n e^{-\alpha^2/(2n)}\) as an upper bound on the chance that the final discrepancy exceeds \(\alpha\). For large enough \(\alpha=C\sqrt{n\ln n}\) this is below one, giving a deterministic guarantee by finite-game determinacy.
+
+One can also give an online rule by minimizing the exponential potential \(\sum_j(e^{\lambda P_j}+e^{-\lambda P_j})\) at each step. The average over two signs is at most \(e^{\lambda^2/2}\) times its current value, including in coordinates whose entry is zero. At the end this potential bounds every exponential coordinate term. Rearrangement gives \(\max_j|P_j|\le \ln(2n)/\lambda+n\lambda/2\). Optimizing \(\lambda\) gives \(\sqrt{2n\ln(2n)}\).
+
+\subsection*{A reduction proving the matching lower bound}
+
+Convert any move \(v_t\in\{-1,1\}^{n-1}\) into \(b_t=(v_t+\mathbf 1)/2\in\{0,1\}^{n-1}\) and append a coordinate equal to one. Use the same Chooser signs for both games. In the extra coordinate the discrepancy is \(Z=\sum_t\varepsilon_t\). If \(B_j=\sum_t\varepsilon_t b_{tj}\) is the new discrepancy on coordinate \(j\), the original signed discrepancy there is \(2B_j-Z\). Thus if the zero-one game has final discrepancy at most \(D\) in all coordinates, the simulated sign game has discrepancy at most \(3D\).
+
+Play the optimal Pusher strategy for \(n-1\) rounds in dimension \(n-1\). The extra row tracks the sign sum over those rounds. Supply an all-zero column for the last, \(n\)-th round of the zero-one game. This preserves the computed discrepancies. Consequently its value is at least \(\mathrm{VAL}(n-1)/3\). Together the arguments give order \(\sqrt{n\ln n}\).
+
+With all columns known, Spencer's discrepancy theorem gives order \(O(\sqrt n)\) in this square case. Polynomial-time algorithms for this offline bound are known, including Bansal's constructive discrepancy algorithm. The online lower bound shows the cost of making decisions without seeing future columns.
+
+\subsection*{An exam check on the model}
+
+It is possible for the same realized set system to admit a good coloring offline while the online play on that system exhibits larger discrepancy. The bad online payoff is a statement about the coloring produced under irrevocable sequential decisions. It does not assert that every coloring of the realized sets has large discrepancy.
+
+\subsection*{Worked example: why seeing future columns matters}
+
+Reveal \(v_1=(1,1,0)\) and \(v_2=(0,1,1)\). After the signs \(\varepsilon_1,\varepsilon_2\) are committed, choose the last column as follows. If the two signs are equal, choose \(v_3=(0,0,0)\). The second coordinate has discrepancy two, while an offline choice of opposite signs gives discrepancy one.
+
+If the two signs are opposite, choose \(v_3=(1,1,1)\). Before this last move the first and third coordinates have opposite signs of magnitude one. Either color of \(v_3\) makes one of those coordinates reach magnitude two. An offline choice of signs \(+,+,-\) gives \((0,1,0)\), again with discrepancy one. Thus every realized input in this adversary has offline discrepancy one, yet the online player can be forced to finish at two.
+
+%% SECTION half-liar
+\subsection*{One direction of lying is forbidden}
+
+The rule now allows a truthful No to be reported as Yes, with at most \(k\) such flips. A truthful Yes must be reported as Yes. Let \(A_k(q)\) be the largest \(N\) for which Paul can always identify the hidden label within \(q\) adaptive questions. For fixed \(k\ge1\), the chapter states
+\[
+ A_k(q)\sim \frac{2^{q+k}}{\binom qk}\qquad(q\to\infty).
+\]
+The book works out the case \(k=1\), for which the answer is asymptotic to \(2^{q+1}/q\). The factor two compared with the symmetric one-lie sphere bound comes from the typical truthful string offering about \(q/2\) opportunities to lie.
+
+For fixed questions and truthful word \(NYYN\), the allowed one-lie transcripts are \(NYYN\), \(YYYN\), and \(NYYY\). It would be illegal to replace either of the original Yes symbols by No. With adaptive queries a lie can change the whole subsequent sequence of questions. For an upper bound, count one transcript for each first lie round on the truthful path and then follow truth at the new nodes. Do not construct that transcript by mechanically flipping one character and leaving the suffix unchanged.
+
+\subsection*{The upper bound separates atypical truthful paths}
+
+Assume a winning decision tree for Paul. For each label \(i\), let \(\sigma_i\) be its truthful answer string, and let \(N_i\) be the number of No symbols in it. The label has exactly \(1+N_i\) compatible leaves, since before the only lie the play follows the truthful path. If two labels share a leaf, Paul fails on that path. The truthful strings are distinct as well. Hence \(\sum_i(1+N_i)\le2^q\).
+
+For a parameter \(0<u<q\), count separately the labels with \(N_i\le(q-u)/2\). There are at most \(2^q\Pr(S_q\le-u)\) such binary strings, using \(S_q=2N-q\) for a uniformly random string with \(N\) No symbols. Every remaining label accounts for at least \((q-u)/2\) leaves. Thus
+\[
+ A_1(q)\le 2^q\Pr(S_q\le-u)+\frac{2^{q+1}}{q-u}.
+\]
+Taking \(u=\lfloor q^{2/3}\rfloor\) makes the first term \(o(2^q/q)\) by the sign-sum tail bound. Since \(u=o(q)\), the second is \((1+o(1))2^{q+1}/q\). The exercise below improves the secondary term in this upper bound. It does not assert the same secondary term for \(A_1(q)\).
+
+\subsection*{Lower bound, first stage: group the labels by their prefixes}
+
+Fix \(0<\epsilon<1\) and target \(N=\lfloor(1-\epsilon)2^{q+1}/q\rfloor\). For an integer \(r\), let \(M_r\) contain all length-\(r\) strings with at least \((r-\lfloor r^{2/3}\rfloor)/2\) No symbols. Then \(f_r=|M_r|=(1-o(1))2^r\). Choose a fixed integer \(L\ge 10/\epsilon\) and \(r=\lfloor\log_2(N/L)\rfloor\). This gives \(r\sim q\), \(q-r=\log_2 q+O_\epsilon(1)\), and \(N/2^r\) between \(L\) and \(2L\). Take \(A=\lceil N/f_r\rceil\). For large \(q\), \(A\) is bounded by a constant depending on \(\epsilon\), and \(Af_r<N+f_r\le(1+1/L)N\). We can prove success for this padded group of \(Af_r\) labels. In particular for large \(q\), \(Af_r\le (1-\epsilon/2)2^{q+1}/q\).
+
+Associate each label with a pair \((\sigma,j)\in M_r\times\{1,\ldots,A\}\). Paul asks the \(r\) coordinates of \(\sigma\), using fixed questions. If Carole answers \(\tau\), at most \(A\) candidate labels have not yet spent a lie, those with prefix exactly \(\tau\). A spent lie must be at a Yes coordinate of \(\tau\), so at most \(A\#Y(\tau)\) labels have spent their lie. Because the truthful prefix has at least \((r-\lfloor r^{2/3}\rfloor)/2\) No symbols, the received prefix can have at most \((r+\lfloor r^{2/3}\rfloor)/2+1\) Yes symbols.
+
+\subsection*{Lower bound, endgame: reserve room for full one-lie balls}
+
+Write \(s=q-r\). At this stage the no-lie-left count is at most \(A(r+\lfloor r^{2/3}\rfloor+2)/2\). Since \(Ar/2=(1+o(1))Af_r\,r/2^{r+1}\) and \(r/q\to1\), the count is at most \((1-\epsilon/2+o(1))2^s\). The at most \(A\) candidates that still have a lie require only \(A(s+1)\) leaves even if Paul allows either direction of lie. This is \(o(2^s)\). Thus there is room in the \(s\)-dimensional cube for the following construction.
+
+Choose \(A\) distinct binary words of length \(s\) at pairwise distance at least three. For large \(s\) this is easy: take \(A\) distinct binary identifiers, repeat every bit of an identifier three times and pad with zeros. Place each possible one-lie candidate at one center. The radius-one Hamming balls about the centers are disjoint by the triangle inequality. Place the no-lie-left candidates at distinct unused words, which exist by the count. Now ask each coordinate of the assigned codewords in a fixed order. The received string names the unique compatible candidate, a center if it lies in that center's ball or a no-lie-left candidate if it belongs to its singleton. This proves the matching leading lower bound for one lie, by taking \(\epsilon\) arbitrarily small. The chapter states the extension to fixed \(k\); the proof here uses the one-lie endgame.
+
+\subsection*{Why the stages serve different purposes}
+
+The first questions keep the number of possible lie positions in a predictable range, while cutting down the candidate pool. The last \(s=\Theta(\log q)\) questions protect a bounded number of candidates that still have a lie. Using full Hamming balls in the last stage costs little because most candidates there have already used the lie. The centers are chosen after seeing the first-stage answers, which is where the overall strategy uses adaptivity.
+
+%% SECTION entropy
+\subsection*{Entropy is a probability-weighted logarithm}
+
+For a finite random variable \(X\) with probabilities \(p_x\), set \(H(X)=-\sum_x p_x\log_2 p_x\), taking \(0\log_2 0=0\). The amount \(-\log_2 p_x\) is the information in seeing \(x\), and \(H(X)\) averages it over observations. A constant has entropy zero. A uniform choice from \(M\) values has entropy \(\log_2 M\). In general, Jensen's inequality for \(\log_2\) applied to \(1/p_X\) gives \(H(X)\le \log_2|\operatorname{supp}X|\), with equality for the uniform distribution on that support. Restricting to the support avoids dividing by zero.
+
+For two variables, define \(H(X\mid Y)=\sum_y \Pr(Y=y)H(X\mid Y=y)\), where the inner entropy uses the conditional distribution. Factoring \(p(x,y)=p(y)p(x\mid y)\) inside the logarithm proves the chain rule
+\[
+ H(X,Y)=H(Y)+H(X\mid Y).
+\]
+Since conditional entropy is nonnegative, adding a variable cannot decrease joint entropy. If \(X\) and \(Y\) are independent, then \(H(X\mid Y)=H(X)\), and entropy adds.
+
+\subsection*{Conditioning reduces entropy on average}
+
+The distribution of \(X\) is a weighted mixture of the conditional distributions given \(Y\). The function \(-p\log_2 p\) is concave, so the entropy of the mixture is at least the weighted mean of the entropies of the components. Thus \(H(X\mid Y)\le H(X)\). Apply the same argument within each conditional distribution given \(Y=y\), and average over \(y\), to get \(H(X\mid Y,Z)\le H(X\mid Y)\). With the chain rule this gives \(H(X,Y)\le H(X)+H(Y)\).
+
+The inequality concerns an average over the values of \(Y\). As a counterexample to a pointwise version, let \(Y\) be fair, let \(X=0\) when \(Y=0\), and let \(X\) be fair when \(Y=1\). Then \(H(X)=H_2(1/4)\approx0.811\), but \(H(X\mid Y=1)=1\). Averaging also the zero-entropy case gives \(H(X\mid Y)=1/2\), as required.
+
+In another example let \(X\) be fair and \(Y=X+E\) modulo two with independent Bernoulli-\(p\) noise. Both \(X\) and \(Y\) are fair. Given \(X\), the uncertainty in \(Y\) is exactly the noise entropy \(H_2(p)\), so \(H(X,Y)=1+H_2(p)\). The quantity \(H(Y)-H(Y\mid X)=1-H_2(p)\) is their mutual information and agrees with the capacity in the channel example. At \(p=0\), the two variables have one bit of joint entropy because the second is a copy. At \(p=1/2\), they have two bits of joint entropy.
+
+\subsection*{A global count from marginal frequencies}
+
+Iterate the chain rule for \(X=(X_1,\ldots,X_n)\):
+\[
+ H(X)=\sum_{i=1}^n H(X_i\mid X_1,\ldots,X_{i-1})\le\sum_{i=1}^n H(X_i).
+\]
+Choose a uniform member of a nonempty family \(\mathcal F\) of subsets of \([n]\) and take its indicator vector \(X\). Then \(H(X)=\log_2|\mathcal F|\). If \(p_i\) is the fraction of members containing \(i\), then \(H(X_i)=H_2(p_i)\). Hence \(|\mathcal F|\le 2^{\sum_i H_2(p_i)}\).
+
+For the family of exactly \(k\)-element sets, \(p_i=k/n\) for each \(i\). This gives \(\binom nk\le 2^{nH_2(k/n)}\). The estimate sees the individual inclusion frequencies and forgets the dependence due to the fixed total size. Equal marginals can arise from very different families. For example, the two words \(000\) and \(111\) have fair coordinates but joint entropy only one bit. This motivates using overlapping projections, which retain more information than individual coordinate entropies.
+
+\subsection*{Shearer's inequality by expanding every projection}
+
+For \(G\subseteq[n]\) let \(X_G=(X_i)_{i\in G}\). A collection \(G_1,\ldots,G_m\) covers each coordinate at least \(k\) times. Within each projection order the coordinates increasingly and write
+\[
+ H(X_G)=\sum_{i\in G}H(X_i\mid X_{G\cap[i-1]})
+ \ \ge\ \sum_{i\in G}H(X_i\mid X_1,\ldots,X_{i-1}).
+\]
+The right conditional entropy uses all the earlier variables. Conditioning on those extra variables can only decrease the term. In the sum over the cover, each term of the full chain expansion occurs at least \(k\) times, and the terms are nonnegative. It follows that
+\[
+ kH(X)\le \sum_{j=1}^m H(X_{G_j}).
+\]
+
+For three coordinates and the cover \(\{1,2\},\{1,3\},\{2,3\}\), each coordinate occurs twice. Thus
+\[
+ 2H(X_1,X_2,X_3)\le H(X_1,X_2)+H(X_1,X_3)+H(X_2,X_3).
+\]
+In the uniform distribution on \(000,011,101,110\), any pair appears uniformly and determines the third. The inequality reads \(4\le 6\). For three independent fair bits it reads \(6\le6\). The inequality holds regardless of dependence.
+
+\subsection*{The book's second route: entropy is submodular}
+
+Let \(A,B\) be coordinate sets. Write \(U=A\setminus B\), \(V=A\cap B\), \(W=B\setminus A\). Apply conditioning to \(H(X_U\mid X_V,X_W)\le H(X_U\mid X_V)\) and then the chain rule. It gives
+\[
+ H(X_{A\cup B})+H(X_{A\cap B})\le H(X_A)+H(X_B).
+\]
+Replacing \(A,B\) by their union and intersection preserves the number of sets containing each coordinate. It can only lower the total projection entropy. For a cover, pick one of the sets and expand it by repeatedly taking a union with a set containing a coordinate outside it, leaving the intersection in the other slot. Eventually the chosen set is \([n]\). Removing that slot leaves a \((k-1)\)-fold cover. Repeat or induct to obtain Shearer's inequality. Treat the sets as indexed slots so equal sets, and empty intersections, cause no difficulty.
+
+The chain-rule argument needs a common coordinate order and makes the multiplicity transparent. The union-and-intersection argument shows what submodularity does directly: replacing two overlapping observations by one larger and one smaller observation cannot raise their total entropy.
+
+\subsection*{Projection counting and Loomis--Whitney}
+
+For a finite nonempty family \(\mathcal F\) of vectors and \(\mathcal F_G=\{x_G:x\in\mathcal F\}\), uniform \(X\) on \(\mathcal F\) has entropy \(\log_2|\mathcal F|\). But \(X_G\) need not be uniform on its projection. The support bound handles that: \(H(X_G)\le\log_2|\mathcal F_G|\). Thus
+\[
+ |\mathcal F|^k\le \prod_{j=1}^m|\mathcal F_{G_j}|.
+\]
+Choosing all coordinate complements \(G_i=[n]\setminus\{i\}\) gives covering multiplicity \(n-1\). For a finite planar set it reduces to \(|\mathcal F|\le|\mathcal F_{\{1\}}|\,|\mathcal F_{\{2\}}|\). The higher-dimensional statement controls the full set from all its coordinate shadows.
+
+For a compact \(B\subset\mathbb R^n\), cover \(B\) by all dyadic grid cubes of side \(h=2^{-j}\) meeting it, indexed by a finite set \(\mathcal F_h\). Their total volume is \(h^n|\mathcal F_h|\). The projection in direction \(i\) is the union of cells of side \(h\) indexed by \((\mathcal F_h)_{G_i}\), with volume \(h^{n-1}|(\mathcal F_h)_{G_i}|\). Multiply the discrete inequality by \(h^{n(n-1)}\); the powers of \(h\) agree. Each union lies within distance \(O(h)\) of the corresponding compact set, so its volume converges to that of the compact set as \(h\downarrow0\). Therefore
+\[
+ \operatorname{Vol}_n(B)^{n-1}\le\prod_{i=1}^n\operatorname{Vol}_{n-1}(\pi_i B).
+\]
+For measurable \(B\) with measurable projections, the compact case yields the inequality by inner regularity and monotonicity of projected volumes. An axis-parallel box gives equality, since each length occurs in exactly \(n-1\) projections.
+
+\subsection*{Triangle-intersecting graph families}
+
+Let \(\mathcal F\) be a family of graphs on a common labeled \(t\)-vertex set such that common edges of any pair contain a triangle. Use the \(\binom t2=:M\) possible edges as coordinates. For each balanced bipartition, take \(G\) to be the \(s=\binom{\lfloor t/2\rfloor}{2}+\binom{\lceil t/2\rceil}{2}\) edges within the parts. Any triangle has two vertices in one part. Thus the restrictions of any two graphs to \(G\) share an edge. A pair of complementary subsets of \(G\) cannot both occur, so \(|\mathcal F_G|\le 2^{s-1}\), whenever \(t\ge3\) and the family is nonempty under the triangle condition.
+
+With \(m\) balanced bipartitions, symmetry gives the same coverage for every edge. Counting incidences gives exactly \(ms/M\). The projection inequality now yields
+\[
+ |\mathcal F|^{ms/M}\le 2^{m(s-1)}
+ \quad\Longrightarrow\quad
+ |\mathcal F|\le 2^{M-M/s}<2^{M-2}.
+\]
+The strict inequality follows from \(s<M/2\). For \(t=6\), \(M=15\) and \(s=6\), giving the bound \(2^{12.5}\). Choosing all graphs containing one fixed triangle gives \(2^{M-3}\) graphs, the sharp size proved by Ellis, Filmus and Friedgut. Shearer's argument here explains the weaker bound by exploiting intersections of projections, not just individual edge frequencies.
+
+%% SECTION practice
+\subsection*{Exercise 15.8.1. Count tenures under optimal play}
+\task{When Paul maximizes the number of tenures and Carole minimizes it, find the value from the initial level counts \(x_1,\ldots,x_k\).}
+\hint{Form disjoint bundles of weight one and play them simultaneously.}
+
+Let \(W=\sum_i x_i2^{-i}\). Count permanent tenures plus the weight of the still active chips. Carole compares the two branches and chooses the smaller of the two combined totals, whose average is the old total. At termination she has held the integer count to at most \(\lfloor W\rfloor\).
+
+Paul repeatedly combines pairs of equally weighted tokens of weight below one. This leaves \(\lfloor W\rfloor\) tokens of weight one and a remainder below one. Each token represents disjoint original chips. For each such bundle construct the half-weight split from §15.3 and take the union of the first halves as one group and the union of the second halves as the other group. Both responses retain one unit of permanent or active weight from each bundle. Continue, ignoring the bundles that have already secured tenure. Every bundle must finish by the last round, so Paul guarantees exactly the floor value.
+
+\subsection*{Exercise 15.8.2. Block every target in a claiming game}
+\task{Paul moves first and the players alternately claim distinct vertices. Given targets \(A_i\) with \(\sum_i2^{-|A_i|}<1\), give Paul a strategy that prevents Carole from claiming every vertex of any one target.}
+\hint{Choose a vertex maximizing the total current weight of the targets it can block.}
+
+Paul and Carole alternately claim previously unused vertices. Paul moves first, and Carole wins if she claims a whole target \(A_i\). A target is active if it has no Paul vertex. For each active target assign weight \(2^{-u_i}\), where \(u_i\) is the number of its still unclaimed vertices. The initial sum \(\Phi\) is below one by hypothesis. If a target is completed by Carole it is active with weight one.
+
+Immediately before Paul's move let the score of an unclaimed vertex be the sum of weights of active targets containing it. Paul claims a vertex of largest score \(M\); this destroys all those targets and lowers \(\Phi\) by \(M\). Every other score now is at most \(M\): some targets have entirely disappeared, and weights of surviving active targets have not changed. When Carole claims a vertex, active targets containing it double their weights and all other contributions stay the same. The gain is its score, at most \(M\). Thus each Paul--Carole pair leaves \(\Phi<1\), and a last unmatched Paul move can only lower \(\Phi\). This prevents completion. The order of play is used to pay for each increase with the decrease immediately before it.
+
+\subsection*{Exercise 15.8.3. Families whose pairwise intersections have perfect matchings}
+\task{On \(2t\) labeled vertices, bound the size of a family of graphs in which every pair shares the edges of a perfect matching.}
+\hint{Project onto the edge star at each vertex. A common matching meets every star.}
+
+On \(2t\) labeled vertices let the possible edges be the coordinates, and let \(\mathcal F\) be the stated graph family. The projection onto the \(2t-1\) edges incident with \(v\) is intersecting: two original graphs have a common perfect matching, which contains some edge incident with \(v\). The star projections therefore contain at most \(2^{2t-2}\) subsets each, by complement pairing. The conclusion also holds directly for a family of size one. Every edge lies in two stars. Applying Shearer gives
+\[
+ |\mathcal F|^2\le (2^{2t-2})^{2t},\qquad
+ |\mathcal F|\le 2^{2t(t-1)}=2^{\binom{2t}{2}-t}.
+\]
+The choice of local views is what uses the perfect matching property. All graphs containing a fixed perfect matching attain the size bound.
+
+\subsection*{Exercise 15.8.4. Han's normalized entropy averages}
+\task{For \(m\) random variables, show that the sum of all \(q\)-coordinate entropies divided by \(\binom{m-1}{q-1}\) decreases with \(q\).}
+\hint{Apply Shearer inside each \((q+1)\)-element set, then count how often a \(q\)-set appears.}
+
+For \(1\le q\le m\), set \(T_q=\sum_{|Q|=q}H(X_Q)\) and \(H_q=T_q/\binom{m-1}{q-1}\). For each \(A\subseteq[m]\) of size \(q+1\), its \(q\)-element subsets cover every element of \(A\) exactly \(q\) times. Thus \(qH(X_A)\le\sum_{Q\subset A,\,|Q|=q}H(X_Q)\). Sum over \(A\): each \(q\)-set can be extended in \(m-q\) ways. This yields \(q T_{q+1}\le (m-q) T_q\). Now use \(q\binom{m-1}q=(m-q)\binom{m-1}{q-1}\) to get \(H_{q+1}\le H_q\). Finally \(H_m=H(X)\). In the equivalent form \(H_q=(m/q)\mathbb E_Q H(X_Q)\), the normalization measures mean entropy per coordinate, multiplied by \(m\).
+
+\subsection*{Exercise 15.8.5. Optimize the sign-sum Chernoff bound}
+\task{For a sum \(S_n\) of independent fair signs and \(0\le p\le1/2\), prove \(\Pr(S_n\ge(1-2p)n)\le 2^{-n(1-H_2(p))}\).}
+\hint{Differentiate the log of the exponential bound and solve for \(\tanh\lambda\).}
+
+For \(0<p<1/2\) put \(a=1-2p\). Markov's inequality gives
+\[
+ \Pr(S_n\ge an)\le [e^{-\lambda a}\cosh\lambda]^n \qquad(\lambda\ge0).
+\]
+The derivative of the logarithm of the bracket is \(\tanh\lambda-a\), an increasing function. The minimum occurs at \(\lambda=\tfrac12\ln((1-p)/p)\). At that value,
+\[
+ e^{-\lambda a}\cosh\lambda
+ =\frac{1}{2 p^p(1-p)^{1-p}}
+ =2^{H_2(p)-1}.
+\]
+It follows that \(\Pr(S_n\ge(1-2p)n)\le 2^{-n(1-H_2(p))}\). When \(p=1/2\), use \(\lambda=0\) to get the bound one. At \(p=0\), all signs must equal \(+1\), giving probability \(2^{-n}\); the exponential bound approaches this as \(\lambda\to\infty\).
+
+\subsection*{Exercise 15.8.6. Optimize the upper bound in the half liar game}
+\task{Find the asymptotically best choice of \(u\) in the upper bound from §15.6 and the leading correction to \(2^{q+1}/q\).}
+\hint{Compare the correction from the denominator with the moderate-deviation tail on the scale \(\sqrt{q\ln q}\).}
+
+Divide the bound by \(2^q\) and subtract \(2/q\). The correction to minimize is
+\[
+ C_q(u)=\Pr(S_q\le-u)+\frac{2u}{q(q-u)},\qquad 0\le u<q.
+\]
+Write \(u_*=\sqrt{3q\ln q}\). Choosing \(u=u_*+O(1)\) gives a tail at most \((1+o(1))q^{-3/2}\) by the upper tail bound for \(S_q\). The denominator correction is \((1+o(1))\,2u_*/q^2\), which is larger by order \(\sqrt{\ln q}\). Thus this choice gives \(C_q(u)\le (1+o(1))\,2u_*/q^2\).
+
+For fixed \(0<\delta<1\), every \(u\le(1-\delta)u_*\) has a tail at least that at \((1-\delta)u_*\). Use the parity band of width \(\Theta(\sqrt{q/\ln q})\) from §15.4 and symmetry of \(S_q\). This gives a lower bound of order \(q^{-\frac32(1-\delta)^2}/\sqrt{\ln q}\), which is much larger than \(2u_*/q^2\). For \(u\ge(1+\delta)u_*\), the denominator correction alone is at least \((1+\delta)2u_*/q^2\). Hence minimizing choices satisfy \(u/u_*\to1\), and their denominator correction gives the corresponding lower bound. Restricting to integer \(u\) or taking the infimum over real \(u\) gives
+\[
+ \frac{2^{q+1}}q+
+ (1+o(1))\,\frac{2^{q+1}\sqrt{3\ln q}}{q^{3/2}}.
+\]
+The tail jumps at lattice points. This changes neither leading asymptotic term, since rounding \(u_*\) changes it by \(O(1)\).
+
+\subsection*{Exercise 15.8.7. Pack finitely many one-lie balls}
+\task{With \(r\) queries remaining, show that Paul can distinguish \(A\) one-lie chips and \(2^r-(r+1)A\) zero-lie chips for fixed \(A\) and sufficiently large \(r\).}
+\hint{Use a short identifier tripled coordinate by coordinate to create well-separated centers.}
+
+With \(r\) questions left, there are \(A\) one-lie chips and \(2^r-(r+1)A\) zero-lie chips. For \(A\ge1\), choose \(A\) different binary strings of length \(\lceil\log_2 A\rceil\), repeat each coordinate three times, and pad with zeros to length \(r\). Distinct centers differ in at least three coordinates, so their radius-one balls are disjoint. Give each of the \(A\) one-lie chips a center, and assign each remaining chip a distinct unused word. Each ball contains \(r+1\) strings, including its center, so the number of unused strings is exactly the number of zero-lie chips. When \(A=0\), simply use all \(2^r\) words as singleton centers.
+
+Ask fixed coordinate queries on the assignment. A one-lie chip can lead only to a string in its ball; a zero-lie chip can lead only to its assigned string. The disjoint assignment identifies the chip. This proves an exact packing bound for this special endgame, even though the general sphere bound in §15.2 is not sufficient.
+
+%% SECTION extremal
+\subsection*{A four-cycle means a repeated pair of neighbors}
+
+Let \(G\) be bipartite with two parts \(T,B\) each of size \(m\ge2\), and suppose \(G\) contains no four-cycle. For each \(t\in T\), let \(d_t\) be its degree. Two vertices of \(B\) have at most one common neighbor in \(T\). If they had distinct common neighbors \(t_1,t_2\), those four vertices would form a four-cycle. Conversely any four-cycle gives such a pair.
+
+Count unordered pairs of vertices of \(B\) viewed from their common neighbors. A vertex \(t\) has \(\binom{d_t}{2}\) pairs in its neighborhood. The no-cycle constraint counts each pair at most once, so
+\[
+ \sum_{t\in T}\binom{d_t}{2}\le\binom m2.
+\]
+Equivalently, choose a uniform pair of vertices of \(B\), put \(I_t=1\) when \(t\) is a common neighbor, and take expectations in \(\sum_t I_t\le1\). The probabilistic formulation is the same count divided by \(\binom m2\).
+
+\subsection*{The upper bound follows from convexity}
+
+Write \(d=m^{-1}\sum_{t\in T}d_t=|E(G)|/m\). The quadratic \(x(x-1)/2\) is strictly convex, so \(m\binom d2\le\sum_t\binom{d_t}2\), with equality exactly when the \(d_t\) are equal. Consequently \(d(d-1)\le m-1\) and
+\[
+ |E(G)|\le \frac m2\bigl(1+\sqrt{4m-3}\bigr).
+\]
+One way to see the degree constraint is to expand the Jensen gap: \(\sum_t\binom{d_t}2-m\binom d2=\tfrac12\sum_t(d_t-d)^2\). Irregular degrees use more of the pair budget at a fixed average degree.
+
+For \(m=7\), the bound is 21 edges. At that value the top degrees must all be three, and every pair of bottom vertices has one common top neighbor. Switching the parts gives the same degree and pair conditions on the other side. Equality is both a regularity statement and a statement that every available pair was used.
+
+\subsection*{Projective planes meet the bound}
+
+Suppose there is a projective plane of order \(s\) with \(m=s^2+s+1\) points and as many lines, each line containing \(s+1\) points and each point on \(s+1\) lines. Join a point to a line when incident. The unique line through two points ensures no four-cycle, and the graph has \(m(s+1)\) edges. The relation \((s+1)s=m-1\) shows equality in the bound. Existence of a plane of the needed order is an assumption in this equality example; the bound on arbitrary graphs did not require it.
+
+Conversely, suppose \(s\ge2\), \(m=s^2+s+1\), and a four-cycle-free graph attains \(m(s+1)\) edges. Equality on both parts gives degree \(s+1\) everywhere and exactly one common neighbor for every pair in either part. Identify \(T\) with points and the neighborhoods of \(B\)-vertices with lines. Two points have exactly one line and two lines exactly one point. To check nondegeneracy, take distinct points \(A,B\) on a line and \(C\) outside that line. Lines \(AB,AC,BC\) cover \(3(s+1)-3=3s\) points, so there is a point \(D\) outside them because \(m-3s=(s-1)^2>0\). Then no three of \(A,B,C,D\) are collinear. These are the projective plane axioms, so equality characterizes incidence graphs of planes of order \(s\).
+
+\subsection*{The Fano plane in seven points}
+
+Label points by the seven nonzero vectors in \(\mathbb F_2^3\). A line is a triple \(\{x,y,x+y\}\) for distinct nonzero \(x,y\). Each pair defines exactly one such triple. There are \(\binom72/3=7\) lines, since every triple accounts for three pairs. A point occurs on three lines: its six possible partner points occur in two-element groups \(y,x+y\). The incidence graph thus has \(7\cdot3=21\) edges.
+
+For example, the line \(\{001,010,011\}\) and the line \(\{001,100,101\}\) intersect at \(001\). A second intersection would give two lines through the same two points. This is precisely what the four-cycle condition forbids. To see the analogous statement for points \(010\) and \(100\), add them to obtain \(110\); this identifies their line directly.
+
+\subsection*{How the chapter's arguments fit together}
+
+In coding and the liar game, count the outputs each message or label can produce and compare with the available response space. In the tenure and balancing games, average over hypothetical future choices and compare the two successor potentials. In the entropy section, translate local restrictions into projected support sizes and count how often each coordinate is represented. In the graph lens, the restricted objects are pairs of neighbors, and the convexity step tells you how many such pairs a given average degree spends. For an oral proof, naming the objects being counted or averaged usually identifies the next inequality.

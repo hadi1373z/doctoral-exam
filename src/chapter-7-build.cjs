@@ -23,13 +23,15 @@ module.exports = function buildChapter7(source, output) {
       return display === undefined ? rendered : '<div class="equation" tabindex="0">' + rendered + '</div>';
     })
     .replace('<!-- chapter styles -->', () => '<style>\n' + read('chapter-7.css') + '\n</style>')
-    .replace('<!-- chapter interactions -->', () => '<script>\n' + read('chapter-7.js') + '\n</script>');
+    .replace('<!-- chapter interactions -->', () => '<script>\n' + read('study-reader.js') + '\n'
+      + read('chapter-7-study.js') + '\n' + read('chapter-7.js') + '\n</script>');
   if (sections.size) throw Error('Unused expanded Chapter 7 sections: ' + [...sections.keys()].join(', '));
   const dir = path.join(output, 'chapter-7');
   fs.mkdirSync(dir, {recursive: true});
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   if (path.resolve(source) !== path.resolve(output, 'src')) {
-    for (const name of ['chapter-7-build.cjs', 'chapter-7.html', 'chapter-7-detail.html', 'chapter-7.css', 'chapter-7.js']) {
+    for (const name of ['chapter-7-build.cjs', 'chapter-7.html', 'chapter-7-detail.html', 'chapter-7.css',
+      'chapter-7.js', 'chapter-7-study.js', 'study-reader.js']) {
       fs.copyFileSync(path.join(source, name), path.join(output, 'src', name));
     }
   }

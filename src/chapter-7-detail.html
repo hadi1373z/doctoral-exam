@@ -298,9 +298,16 @@
 <!-- section: practice -->
 <h3>Worked solutions to the three textbook exercises</h3>
 <h4>Exercise 7.9.1: a large neighborhood in a seven-symbol space</h4>
+<p>Let \(U\) contain \(7^{n-1}\) words from \(\{0,\ldots,6\}^n\). Show that at most \(7^n e^{-c^2/2}\) words have Hamming distance greater than \((c+2)\sqrt n\) from \(U\), for \(c&gt;0\).</p>
+<details class="check"><summary>Hint</summary><p>The event \(D=0\) has probability \(1/7\). Use this known lower-tail probability to bound the unknown mean of \(D\).</p></details>
+<details class="proof exercise-solution"><summary>Worked solution</summary>
 <p>Choose a vector \(Z\) uniformly from \(\{0,\ldots,6\}^n\). Its coordinates are independent. Graph distance in the given graph equals Hamming distance, since an edge changes exactly one coordinate and can change it to any of the other symbols. Let \(D=d_H(Z,U)\). The size of \(U\) gives \(\Pr(D=0)=1/7\), and \(D\) is 1-Lipschitz in the \(n\) coordinate reveals.</p>
 <p>Let \(\mu=\mathbb E D\). If \(\mu&gt;0\), Azuma gives \(1/7\le e^{-\mu^2/(2n)}\), so \(\mu\le\sqrt{2n\log 7}&lt;2\sqrt n\). If \(\mu=0\) the same upper bound is immediate. Therefore the event \(D&gt;(c+2)\sqrt n\) implies \(D-\mu&gt;c\sqrt n\). The one-sided Azuma bound gives probability at most \(e^{-c^2/2}\). Since all \(7^n\) possible vectors are equally likely, multiply by \(7^n\) to obtain the desired bound on the number of such vectors.</p>
+</details>
 <h4>Exercise 7.9.2: expose a color class at a time</h4>
+<p>Take a graph of chromatic number \(1000\) and retain each vertex independently with probability \(1/2\). Show that its induced subgraph has chromatic number at most \(400\) with probability below \(1/100\).</p>
+<details class="check"><summary>Hint</summary><p>Use disjoint palettes on the random set and its complement to bound the mean. Reveal whole independent color classes as blocks.</p></details>
+<details class="proof exercise-solution"><summary>Worked solution</summary>
 <p>Fix a proper coloring of the given graph with 1000 colors. Write \(V=V_1\cup\cdots\cup V_{1000}\) as its independent color classes. Let \(U\) be the random half of the vertices, with independent fair inclusion for each vertex. Put \(L=\chi(G[U])\). For every realization \(U\), color \(G[U]\) and \(G[V\setminus U]\) using disjoint palettes. Thus</p>
 \[\chi(G[U])+\chi(G[V\setminus U])\ge\chi(G)=1000 .\]
 <p>The two terms have the same distribution, so \(\mathbb E L\ge500\).</p>
@@ -308,13 +315,18 @@
 \[\Pr(L\le400)\le e^{-100^2/(2\cdot1000)}
                   =e^{-5}&lt;1/100.\]
 <p>The useful observation is to expose the independent sets in a fixed coloring. One block per individual vertex would make the bound depend on the unknown size of the graph.</p>
+</details>
 <h4>Exercise 7.9.3: color a small leftover efficiently</h4>
+<p>For \(G(n,1/2)\) with \(n&gt;1\), find a deterministic interval of \(O(\sqrt n/\log n)\) consecutive integers containing the chromatic number with probability at least \(0.99\).</p>
+<details class="check"><summary>Hint</summary><p>Start from a lower quantile and the vertex deletion argument. Uniformly find independent sets of logarithmic size in subsets of size \(\lfloor n^{1/4}\rfloor\).</p></details>
+<details class="proof exercise-solution"><summary>Worked solution</summary>
 <p>Set \(\eta=1/400\). Take the smallest integer \(u\) with \(\Pr(\chi(G)\le u)\ge\eta\) for \(G=G(n,1/2)\). Exactly as in the sparse proof, the minimum number \(D\) of deletions to obtain a \(u\)-colorable graph satisfies \(\mathbb E D\le\sqrt{2(n-1)\log(1/\eta)}\). Also \(\Pr(D&gt;C\sqrt n)\le\eta\) for a fixed sufficiently large constant \(C\). Here the leftover graph is dense, so coloring the deleted vertices with a constant number of colors would be too strong. We need \(O(\sqrt n/\log n)\).</p>
 <p>Let \(r=\lfloor n^{1/4}\rfloor\). For any fixed \(r\)-subset, the probability it has no independent set of size \(k(r)\) is at most \(\exp[-\Omega(r^2/(\log r)^8)]\) by applying the clique estimate to the complement. There are at most \(n^r\) subsets of that size. The exponent in the failure estimate dominates \(r\log n\), since \(r/(\log r)^8\gg\log n\). With high probability every such subset contains the desired independent set. Also \(k(r)\sim 2\log_2 r\sim \tfrac12\log_2 n\).</p>
 <p>On this uniform event take any set \(S\) of at most \(C\sqrt n\) vertices. While at least \(r\) vertices of \(S\) remain, find an independent set of \(k(r)\) vertices and color it with a new color. Give the last fewer than \(r\) vertices separate colors. Thus</p>
 \[\chi(G[S])\le \frac{C\sqrt n}{k(r)}+r
               =O(\sqrt n/\log n).\]
 <p>Use this with a deletion set of size \(D\) and combine its palette with a \(u\)-coloring of the rest. The probability that \(\chi\) lies below \(u\) is less than \(\eta\). The probability that the deletion count is too large or the uniform coloring bound fails is at most \(\eta+o(1)\). Thus an interval of the asserted length contains \(\chi\) with probability at least \(1-2\eta-o(1)&gt;0.99\) for large \(n\). Increasing the absolute length constant covers the finitely many smaller \(n&gt;1\).</p>
+</details>
 <h3>Recall the right input for each inequality</h3>
 <p>For Azuma, name the statistic, the reveal order, and the sum of squared changes. To use the decision-tree refinement, give a pathwise variance budget and check the permitted deviation range. For Talagrand, specify the low and high sets, then choose weights or build a certificate. In Kim–Vu, identify the independent variables and calculate the largest expected nonempty derivative. These inputs are often where a proof succeeds or fails. The inequality is the final step.</p>
 

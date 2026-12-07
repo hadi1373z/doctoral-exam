@@ -1,0 +1,96 @@
+<!-- lab: codes -->
+<div class="lab" id="channel-lab">
+  <h3>Trade channel uses for reliability</h3>
+  <p>Vary the flip probability and the repetition length. The decoder takes a majority vote over the copies of one bit.</p>
+  <div class="fields">
+    <label>Flip probability <output id="channel-p-value" for="channel-p"></output><input id="channel-p" type="range" min="0" max="50" value="10"></label>
+    <label>Copies per bit <output id="channel-count-value" for="channel-count"></output><input id="channel-count" type="range" min="1" max="19" step="2" value="3"></label>
+  </div>
+  <div class="lab-results" id="channel-result" role="status"></div>
+  <p class="lab-note">The capacity is the limiting rate of long block codes. The majority-vote error here is for a single repeated bit.</p>
+</div>
+
+<!-- lab: liar -->
+<div class="lab" id="liar-lab">
+  <h3>Test a first question against the sphere bound</h3>
+  <p>All labels can initially take one lie. Split them between the two sides of the question and compare each answer's compatible transcript count with its leaf budget.</p>
+  <div class="fields three">
+    <label>Queries remaining <output id="liar-q-value" for="liar-q"></output><input id="liar-q" type="range" min="2" max="12" value="5"></label>
+    <label>Possible labels <output id="liar-total-value" for="liar-total"></output><input id="liar-total" type="range" min="1" max="30" value="5"></label>
+    <label>Labels in the query <output id="liar-selected-value" for="liar-selected"></output><input id="liar-selected" type="range" min="0" max="5" value="2"></label>
+  </div>
+  <div class="lab-results" id="liar-result" role="status"></div>
+  <p class="live" id="liar-message" role="status"></p>
+</div>
+
+<!-- lab: tenure -->
+<div class="lab" id="tenure-lab">
+  <h3>Split chips and promote a group</h3>
+  <p>Click a chip to move it to the other group, then choose which group Carole promotes. Try to keep the smaller branch's total at or above one.</p>
+  <label class="example-select">Starting position
+    <select id="tenure-start"><option value="split">Four level-two chips</option><option value="under">Three level-two chips</option><option value="mixed">One level-one and six level-three chips</option></select>
+  </label>
+  <div class="game-groups">
+    <div><h4>Group A</h4><div class="bit-row" id="tenure-a"></div></div>
+    <div><h4>Group B</h4><div class="bit-row" id="tenure-b"></div></div>
+  </div>
+  <div class="lab-results" id="tenure-result" role="status"></div>
+  <div class="controls"><button type="button" id="tenure-promote-a">Promote A</button><button type="button" id="tenure-promote-b">Promote B</button><button class="subtle" type="button" id="tenure-reset">Reset</button></div>
+  <p class="live" id="tenure-message" role="status"></p>
+</div>
+
+<!-- lab: balancing -->
+<div class="lab" id="balancing-lab">
+  <h3>Control the two potential forecasts</h3>
+  <p>Play six rounds in six dimensions. Toggle Pusher's next vector or let the greedy rule balance the forecasts. Then choose the branch and watch the position update.</p>
+  <label class="slide-label">Terminal threshold <output id="balancing-alpha-value" for="balancing-alpha"></output><input id="balancing-alpha" type="range" min="0" max="6" value="2"></label>
+  <div class="bit-row" id="balancing-vector" role="group" aria-label="Pusher vector"></div>
+  <div class="lab-results" id="balancing-result" role="status"></div>
+  <div class="controls"><button type="button" id="balancing-greedy">Balance branches</button><button type="button" id="balancing-plus">Use +v</button><button type="button" id="balancing-minus">Use −v</button><button class="subtle" type="button" id="balancing-reset">Reset</button></div>
+  <p class="live" id="balancing-message" role="status"></p>
+</div>
+
+<!-- lab: nonadaptive -->
+<div class="lab" id="online-lab">
+  <h3>Color a set system one column at a time</h3>
+  <p>Choose the current element's sign. Each 1 in the displayed column tells you which set receives that sign. Compare your final discrepancy with the offline optimum for the same columns.</p>
+  <div class="lab-results" id="online-result" role="status"></div>
+  <div class="controls"><button type="button" id="online-plus">Color +1</button><button type="button" id="online-minus">Color −1</button><button class="subtle" type="button" id="online-reset">Reset</button></div>
+  <p class="live" id="online-message" role="status"></p>
+  <div class="table-scroll"><table class="mask-table"><thead><tr><th>Element</th><th>Column</th><th>Sign</th><th>Position after move</th></tr></thead><tbody id="online-history"></tbody></table></div>
+</div>
+
+<!-- lab: half-liar -->
+<div class="lab" id="half-lab">
+  <h3>Enumerate legal one-lie transcripts</h3>
+  <p>Toggle the truthful answers to a fixed sequence of questions. Compare the output set when only No can become Yes with the output set when a lie can go in either direction.</p>
+  <div class="bit-row" id="half-word" role="group" aria-label="Truthful answer word"></div>
+  <div class="lab-results" id="half-result" role="status"></div>
+  <div class="game-groups">
+    <div><h4>Half liar game</h4><div class="word-list" id="half-one-sided"></div></div>
+    <div><h4>Symmetric liar game</h4><div class="word-list" id="half-two-sided"></div></div>
+  </div>
+</div>
+
+<!-- lab: entropy -->
+<div class="lab" id="entropy-lab">
+  <h3>Compare marginal, joint, and conditional entropy</h3>
+  <p>Let X be a fair bit and Y be X flipped with probability p. Both bits remain fair. Use the slider to vary their dependence and check the entropy chain rule.</p>
+  <label class="slide-label">Flip probability <output id="entropy-p-value" for="entropy-p"></output><input id="entropy-p" type="range" min="0" max="50" value="10"></label>
+  <table class="mask-table joint-table"><caption>Joint probabilities</caption><thead><tr><th scope="col">X</th><th scope="col">Y = 0</th><th scope="col">Y = 1</th></tr></thead><tbody><tr><th scope="row">X = 0</th><td id="entropy-00"></td><td id="entropy-01"></td></tr><tr><th scope="row">X = 1</th><td id="entropy-10"></td><td id="entropy-11"></td></tr></tbody></table>
+  <div class="lab-results" id="entropy-result" role="status"></div>
+</div>
+
+<!-- lab: extremal -->
+<div class="lab" id="fano-lab">
+  <h3>Find a four-cycle by comparing lines</h3>
+  <p>Choose two distinct lines of the Fano plane. Then add one extra incidence and inspect a pair of line vertices with two common points.</p>
+  <div class="fields">
+    <label>First line<select id="fano-first"></select></label>
+    <label>Second line<select id="fano-second"></select></label>
+  </div>
+  <div class="lab-results" id="fano-result" role="status"></div>
+  <div class="table-scroll"><table class="mask-table fano-table"><caption>Line–point incidence</caption><thead id="fano-columns"></thead><tbody id="fano-matrix"></tbody></table></div>
+  <div class="controls"><button type="button" id="fano-extra" aria-pressed="false">Add extra incidence</button></div>
+  <p class="live" id="fano-message" role="status"></p>
+</div>

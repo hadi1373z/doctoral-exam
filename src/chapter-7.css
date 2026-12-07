@@ -124,6 +124,34 @@ details > p:last-child { margin-bottom: .25rem; }
 .hull figcaption { font-size: .84rem; line-height: 1.4; text-align: center; color: var(--muted); padding: .2rem .4rem .8rem; }
 .footer { padding: 1.2rem max(1.4rem, calc((100% - 1230px) / 2)); background: #e9efeb; color: var(--muted); font-size: .88rem; }
 .footer p { margin: .2rem 0; }
+.lesson [id] { scroll-margin-top: 1.35rem; }
+.section-outline { margin: .85rem 0 1.3rem; padding: .6rem .8rem; border: 1px solid var(--border); background: #edf2ee; border-radius: .45rem; }
+.section-outline summary { cursor: pointer; color: var(--teal); font-weight: 700; font-size: .92rem; }
+.section-outline nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: .35rem 1rem; padding: .55rem .1rem .15rem; }
+.section-outline a { font-size: .9rem; line-height: 1.4; }
+.proof-check { border-left: 3px solid #659589; padding: .7rem 1rem; margin-top: 1.6rem; background: #edf4ef; }
+.proof-check h3 { margin: .2rem 0 .45rem; }
+.proof-check p { font-size: 1rem; }
+.check-options { display: grid; gap: .35rem; margin: .8rem 0; }
+.check-options button, .bit-button, .bin-grid button { min-height: 42px; border: 1px solid #93afa5; border-radius: .38rem; background: white; color: var(--ink); padding: .4rem .65rem; }
+.check-options button { text-align: left; }
+.check-options button[aria-pressed="true"], .bit-button[aria-pressed="true"], .controls button[aria-pressed="true"], .bin-grid button[aria-pressed="true"] { border-color: #347e72; background: #dfede4; color: #184943; }
+.proof-feedback { border-left: 3px solid #aa631e; padding-left: .65rem; }
+.proof-feedback[data-correct="true"] { border-color: #347e72; }
+.branch-forecast, .bin-grid, .cube-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .45rem; margin: .65rem 0; }
+.bit-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .65rem 0; }
+.bit-row button, .bin-grid button { padding: .42rem .65rem; font-weight: 680; }
+.bit-row button { min-height: 42px; min-width: 42px; border: 1px solid #93afa5; border-radius: .38rem; color: var(--ink); background: var(--white); }
+.bit-row button[aria-pressed="true"] { background: #dcece3; }
+.bin-grid button span, .cube-grid span { display: block; }
+.cube-grid > * { border: 1px solid var(--border); border-radius: .3rem; text-align: center; padding: .25rem .4rem; font-variant-numeric: tabular-nums; background: #fff; }
+.cube-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cube-grid small { display: block; color: var(--muted); line-height: 1.25; }
+.cube-grid > [data-membership="near"] { background: #e0eee6; border-color: #91b9a7; }
+.cube-grid > [data-membership="target"] { background: #eac887; border-color: #c39653; }
+.bin-grid button[data-empty="true"] { border-style: dashed; background: #f0f3f0; }
+.bit-row button[data-witness="true"] { border-width: 2px; border-color: #ae7640; }
+.exercise-solution { margin-bottom: 1rem; }
 @media (max-width: 850px) {
   .reader { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .contents { position: static; max-height: none; padding: 0 0 1rem; border-bottom: 1px solid var(--border); }
@@ -132,7 +160,7 @@ details > p:last-child { margin-bottom: .25rem; }
   .reader-ready .contents { display: none; }
   .reader-tools { position: sticky; top: 0; z-index: 3; }
   .section-selector { display: block; }
-  .lesson { scroll-margin-top: 5.7rem; }
+  .lesson, .lesson [id] { scroll-margin-top: 5.7rem; }
 }
 @media (max-width: 660px) {
   .masthead { padding-inline: .85rem; }
@@ -157,12 +185,12 @@ details > p:last-child { margin-bottom: .25rem; }
   .view-toggle button { padding-inline: .35rem; font-size: .83rem; }
   .section-selector { flex-basis: 100%; }
   .reader-tools { flex-wrap: wrap; }
-  .lesson { scroll-margin-top: 8rem; }
+  .lesson, .lesson [id] { scroll-margin-top: 8rem; }
 }
 @media print {
   @page { margin: 17mm; }
   body { background: white; font-size: 10.5pt; line-height: 1.45; }
-  .masthead, .contents, .lab, .hero-actions, .hero-figure, .next-links, .skip, .reader-tools, .chapter-pager { display: none !important; }
+  .masthead, .contents, .lab, .hero-actions, .hero-figure, .next-links, .skip, .reader-tools, .chapter-pager, .section-outline, .proof-check { display: none !important; }
   .lesson[hidden] { display: block !important; }
   .hero, .reader { display: block; padding: 0; margin: 0; }
   .hero, .hero .eyebrow, .lede, .credit, h1 em, .footer { color: #111; background: white; }

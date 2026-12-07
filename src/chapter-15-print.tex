@@ -1,0 +1,45 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=28mm]{geometry}
+\usepackage{xcolor}
+\usepackage[final]{microtype}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{teal}{RGB}{24,94,87}
+\renewcommand{\thesection}{15.\arabic{section}}
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{0em}{2.6em}}
+\makeatother
+\newcommand{\bookpages}[1]{\noindent\textcolor{teal}{\small\itshape Fourth edition, pp.~#1}\par}
+\newcommand{\hint}[1]{\noindent\textcolor{teal}{\textbf{Hint.}} #1\par}
+\newcommand{\task}[1]{\noindent #1\par}
+\newcommand{\chaptersectionspace}{%
+  \par
+  \ifdim\dimexpr\pagegoal-\pagetotal\relax<10\baselineskip
+    \newpage
+  \fi
+}
+\setlength{\parskip}{0.7em plus 0.1em minus 0.08em}
+\setlength{\parindent}{0pt}
+\linespread{1.08}
+\emergencystretch=2em
+\raggedbottom
+\widowpenalty=3500
+\clubpenalty=3500
+\hypersetup{pdftitle={Codes, Games, and Entropy -- Chapter 15 Reading Guide},pdfsubject={Supplement to Alon and Spencer, fourth edition}}
+\begin{document}
+{\color{teal}\large\bfseries THE PROBABILISTIC METHOD \enspace / \enspace CHAPTER 15\par}
+\vspace{1.3em}
+{\Huge\bfseries Codes, games,\\[.14em] and entropy\par}
+\vspace{.9em}
+{\large An expanded reading guide to Alon and Spencer, fourth edition\par}
+\vspace{.65em}
+
+Follow the chapter in the book's order, with worked examples and intermediate steps for the proofs. The exercises include hints and full solutions. The final example connects an exact extremal graph bound to the incidence geometry of a projective plane.
+
+\tableofcontents
+\clearpage
+% CHAPTER CONTENT
+\end{document}
