@@ -20,7 +20,7 @@ The other subjects retain their confirmed scope: Alon–Spencer Chapters 6, 7, 1
 
 ## Learning resources
 
-- Alon–Spencer Chapter 7: [Book-style reading PDF](textbook/summaries/Chapter_7_Reading_Guide.pdf) and [interactive companion](chapter-7/), with expanded proofs, worked examples and oral practice.
+- Alon–Spencer Chapter 7: [Full-length reading PDF](textbook/summaries/Chapter_7_Reading_Guide.pdf?edition=expanded) with detailed proofs, worked solutions to §7.9, and the Bernstein approximation lens. The [interactive companion](chapter-7/) has four exploratory examples and oral practice.
 
 - [Continuous lectures](https://hadi1373z.github.io/doctoral-exam/#lecture): examples, board derivations, proof pictures and source links.
 - [Problem stories and section audit](https://hadi1373z.github.io/doctoral-exam/#algorithms/coverage): 14 assigned algorithmic tasks and 8 additional problem stories; 57 method guides in the full catalog. Individual additional methods within assigned problems have their own amber labels.
