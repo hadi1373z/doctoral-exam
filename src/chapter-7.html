@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated and interactive companion to Alon and Spencer's chapter on martingales and tight concentration.">
+  <title>Martingales and Tight Concentration · Doctoral Exam Studio</title>
+  <!-- chapter styles -->
+</head>
+<body>
+  <a class="skip" href="#chapter">Skip to the guide</a>
+  <header class="masthead">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true">∴</span> Doctoral Exam Studio</a>
+    <div class="mast-actions"><a href="../textbook/summaries/Chapter_7_Reading_Guide.pdf">Reading PDF</a><button type="button" id="print-guide">Print guide</button></div>
+  </header>
+  <main id="chapter">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">The Probabilistic Method <span> / </span> Chapter 7</p>
+        <h1>Martingales &amp;<br><em>tight concentration</em></h1>
+        <p class="lede">Reveal randomness one piece at a time. Work out what a single reveal can change, then use that information to bound the probability of a large deviation.</p>
+        <p class="credit">A reading companion to Alon &amp; Spencer, fourth edition</p>
+        <div class="hero-actions"><a class="primary" href="../textbook/summaries/Chapter_7_Reading_Guide.pdf">Read the PDF</a><a href="#exposure">Start the interactive guide</a><a href="#talagrand">Go to Talagrand</a></div>
+      </div>
+      <figure class="hero-figure">
+        <svg viewBox="0 0 400 244" role="img" aria-labelledby="hero-title hero-desc">
+          <title id="hero-title">A conditional expectation tree</title><desc id="hero-desc">A fair observation splits a forecast of one half into forecasts of three quarters and one quarter.</desc>
+          <path d="M92 124 C170 124 200 65 294 65 M92 124 C170 124 200 183 294 183" fill="none" stroke="#71939e" stroke-width="2"/>
+          <path d="M160 35v176 M247 35v176" fill="none" stroke="#54727c" stroke-dasharray="3 7"/>
+          <circle cx="92" cy="124" r="31" fill="#e1efe4"/><circle cx="294" cy="65" r="29" fill="#e1efe4"/><circle cx="294" cy="183" r="29" fill="#ebc68a"/>
+          <g fill="#172c35" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-size="24"><text x="92" y="124">½</text><text x="294" y="65">¾</text><text x="294" y="183">¼</text></g>
+          <g fill="#e2eceb" font-size="14" font-family="system-ui"><text x="24" y="30">Before the reveal</text><text x="257" y="30">After the reveal</text><text x="331" y="70">Heads</text><text x="331" y="188">Tails</text></g>
+        </svg>
+        <figcaption class="hero-caption">The old forecast is the average of the two new forecasts.</figcaption>
+      </figure>
+    </div>
+    <div class="reader">
+      <aside class="contents">
+        <nav aria-label="Chapter contents">
+          <p class="eyebrow">In this chapter</p>
+          <a href="#exposure"><span>7.1</span> Martingales</a>
+          <a href="#azuma"><span>7.2</span> Azuma’s inequality</a>
+          <a href="#chromatic"><span>7.3</span> Chromatic number</a>
+          <a href="#settings"><span>7.4</span> Two general settings</a>
+          <a href="#illustrations"><span>7.5</span> Four illustrations</a>
+          <a href="#talagrand"><span>7.6</span> Convex distance</a>
+          <a href="#certificates"><span>7.7</span> Certification</a>
+          <a href="#kim-vu"><span>7.8</span> Kim–Vu concentration</a>
+          <a href="#practice"><span>7.9</span> Practice and oral review</a>
+        </nav>
+      </aside>
+      <div class="lessons">
+        <section id="exposure" class="lesson">
+          <p class="eyebrow">§7.1 · Definitions</p>
+          <h2>Forecasts that update fairly</h2>
+          <p>Pick a final quantity \(L\), such as the chromatic number of a random graph. Let \(\mathcal F_i\) mean all information revealed after step \(i\). Your best forecast, using that information, is \(M_i=\mathbb E[L\mid\mathcal F_i]\). For each possible history, average \(L\) over the outcomes still consistent with that history.</p>
+          \[
+          M_0=\mathbb E L,\qquad M_m=L,\qquad
+          \mathbb E[M_{i+1}\mid\mathcal F_i]=M_i.
+          \]
+          <p>The last equality is the tower property. For example, averaging the forecasts after both answers to the next question gives today’s forecast, weighted by the probabilities of the answers. An individual answer can move the forecast sharply up or down. Its <em>conditional average change</em> is zero.</p>
+          <div class="lab" id="forecast-lab">
+            <p class="lab-kicker">Try it · conditional expectation</p>
+            <h3>Reveal three fair coins</h3>
+            <p>Let \(L\) be 1 if at least two coins are heads and 0 otherwise. Choose which outcome to reveal next. Before each reveal, compare the two possible forecasts.</p>
+            <div class="coin-line" id="coin-line" aria-label="Coin outcomes"></div>
+            <div class="lab-results" id="forecast-result" aria-live="polite"></div>
+            <div class="controls"><button type="button" id="coin-heads">Reveal heads</button><button type="button" id="coin-tails">Reveal tails</button><button type="button" class="subtle" id="coin-reset">Reset</button></div>
+          </div>
+          <h3>Edge and vertex exposure</h3>
+          <p>In \(G(n,p)\), the independent bits are the \(\binom n2\) potential edges. Edge exposure asks about one bit at each step. Vertex exposure reveals the block \(\{ij:j&lt;i\}\) when vertex \(i\) arrives. The induced graph on vertices \(1,\ldots,i\) is then known. The first vertex has an empty block, so there are \(n-1\) nontrivial reveals. Choose the exposure according to how much a whole reveal can affect your statistic.</p>
+          <details class="check"><summary>Check yourself · what does \(M_1\) equal after a tail?</summary><p>It equals \(1/4\). Both unseen coins must be heads. After a head it equals \(3/4\), since at least one of the two remaining coins must be heads. The two forecasts average to \(1/2\), the forecast before the reveal.</p></details>
+        </section>
+
+        <section id="azuma" class="lesson">
+          <p class="eyebrow">§7.2 · Large deviations</p>
+          <h2>Azuma’s inequality</h2>
+          <p>If \(M_i\) is a martingale and each step satisfies \(|M_i-M_{i-1}|\le c_i\), the two-sided tail is</p>
+          \[
+          \Pr(|M_m-M_0|\ge u)\le 2\exp\!\left(-\frac{u^2}{2\sum_{i=1}^{m} c_i^2}\right).
+          \]
+          <p>For just one tail, the factor \(2\) disappears. With \(c_i=1\), the denominator involves \(m\). A gap of \(u=\lambda\sqrt m\) then yields the book’s one-sided bound \(e^{-\lambda^2/2}\).</p>
+          <details class="proof" open>
+            <summary>Proof walkthrough · convexity, conditioning, Markov</summary>
+            <ol>
+              <li><p>Write \(D_i=M_i-M_{i-1}\). Given \(\mathcal F_{i-1}\), its mean is zero and it lies in \([-c_i,c_i]\). The graph of \(e^{s x}\) lies below the line joining its values at the endpoints. Taking the conditional expectation of that line gives \(\cosh(s c_i)\le e^{s^2c_i^2/2}\). The last inequality follows by comparing the coefficients \(1/(2j)!\le 1/(2^j j!)\).</p></li>
+              <li><p>In \(e^{s(D_1+\cdots+D_m)}\), the factors through \(m-1\) are already known given \(\mathcal F_{m-1}\). Pull them outside the conditional expectation, bound the last factor, and repeat. This yields \(\mathbb E e^{s(M_m-M_0)}\le e^{s^2 V/2}\), where \(V=\sum_i c_i^2\). This iteration works for dependent increments.</p></li>
+              <li><p>Markov gives an upper tail of at most \(e^{-s u+s^2V/2}\) for \(s&gt;0\). The choice \(s=u/V\) minimizes the exponent. Apply the result to \(-M_i\) for the lower tail.</p></li>
+            </ol>
+          </details>
+          <div class="lab" id="azuma-lab">
+            <p class="lab-kicker">Try it · exposure budget</p>
+            <h3>Same gap, different number of steps</h3>
+            <p>Compare the formal Azuma bounds when each step is 1-Lipschitz. For a particular statistic, justify that assumption for each exposure you use.</p>
+            <div class="fields">
+              <label for="azuma-n">Vertices \(n\) <output id="azuma-n-value">100</output><input type="range" min="10" max="350" value="100" id="azuma-n"></label>
+              <label for="azuma-u">Deviation \(u\) <output id="azuma-u-value">30</output><input type="range" min="5" max="150" value="30" id="azuma-u"></label>
+            </div>
+            <div class="lab-results" id="azuma-result" aria-live="polite"></div>
+          </div>
+          <p class="note"><strong>Why vertex exposure works for \(\chi\).</strong> Compare two completions that differ only on edges incident to the revealed vertex. On deleting that vertex, both have the same remaining graph, with chromatic number \(a\). Each original graph has chromatic number between \(a\) and \(a+1\). Averaging over a common completion of the unknown edges gives a conditional forecast range of width at most one.</p>
+        </section>
+
+        <section id="chromatic" class="lesson">
+          <p class="eyebrow">§7.3 · Chromatic number</p>
+          <h2>Choose a statistic you can control</h2>
+          <h3>Dense case · edge-disjoint cliques</h3>
+          <p>In \(G(n,1/2)\), the expected number of \(j\)-cliques is \(f(j)=\binom nj2^{-\binom j2}\). The binomial coefficient counts candidate sets. The probability factor requires every one of their internal edges. Write \(k_0\) for the first \(j\) for which \(f(j)&lt;1\), and set \(k=k_0-4\). At \(j=\Theta(\log n)\), Stirling gives \(\log_2\binom nj=j\log_2 n-j\log_2 j+O(j)\). The leading part of \(\log_2 f(j)\) is \(j(\log_2 n-j/2)\), so \(k\sim 2\log_2 n\). Near \(k_0\) the ratio \(f(j+1)/f(j)=(n-j)2^{-j}/(j+1)=n^{-1+o(1)}\). Stepping back three times from \(k_0-1\) therefore gives \(\mu=f(k)\ge n^{3-o(1)}\).</p>
+          <p>Use \(Y\), the maximum number of pairwise edge-disjoint \(k\)-cliques. Changing an edge can destroy at most one member of a packing, so \(Y\) is edge-Lipschitz. Also, \(Y=0\) exactly when there is no \(k\)-clique. A single edge in an almost complete graph can instead affect \(\binom{n-2}{k-2}\) members of the raw clique count.</p>
+          <details class="proof" open>
+            <summary>Lemma 7.3.1 · why sample, then delete?</summary>
+            <p>Let \(W\) count unordered conflicting pairs of distinct \(k\)-cliques, where a conflict is an intersection of at least two vertices. Write \(\Delta=2\mathbb E W\). Sample every existing clique independently with probability \(q\). In expectation you keep \(q\mu\) cliques and \(q^2\Delta/2\) conflicts. Mark one clique per conflict and delete all marked cliques. At most one deletion per conflict is needed, even if a clique was marked twice.</p>
+            \[
+            \mathbb E Y\ge q\mu-\frac{q^2\Delta}{2}.
+            \]
+            <p>The gain is linear in \(q\); the cost is quadratic. The maximum is at \(q=\mu/\Delta\), which is less than 1 for large \(n\) here. The resulting bound is \(\mu^2/(2\Delta)\). The fourth edition’s instruction to “minimize” at this point should read “maximize.”</p>
+            <p>The dominant overlap is two vertices. For two independently chosen \(k\)-sets, that overlap has probability asymptotic to \(k^4/(2n^2)\). A shared edge needs to be present once, so the normalized contribution is twice that probability. In detail the contribution for overlap \(i\) is \(g_i=\binom ki\binom{n-k}{k-i}2^{\binom i2}/\binom nk\). Thus \(\Delta/\mu^2=\sum_{i=2}^{k-1}g_i\sim k^4/n^2\), giving \(\mathbb E Y\ge(1+o(1))n^2/(2k^4)\).</p>
+            <details><summary>Why the larger overlaps are smaller</summary><p>A union bound over the \(i\)-subsets of the first clique gives \(g_i\le (k^2/n)^i2^{\binom i2}\). For \(i=3,4\) this is \(O((k^2/n)^i)\). For \(5\le i\le k/2\) the bound is at most \((k^2 2^{k/4}/n)^i\), with base \(n^{-1/2+o(1)}\). For \(i=k-t&gt;k/2\), rewrite the probability factor using \(\mu=\binom nk 2^{-\binom k2}\). This yields \(g_{k-t}\le (kn\,2^{-3k/4+1/2})^t/\mu\) for \(1\le t&lt;k/2\). Its base is again \(n^{-1/2+o(1)}\), and \(\mu\ge n^{3-o(1)}\). Summing these bounds gives \(o(k^4/n^2)\).</p></details>
+          </details>
+          <p>Apply the lower-tail Azuma inequality to \(Y=0\). With \(\binom n2\) edge reveals and a gap of \(\mathbb E Y\), the probability is at most \(\exp[-\Omega(n^2/k^8)]\). The small failure probability matters for coloring. In the complement, cliques are independent sets of the original graph. Apply the estimate to each vertex set of size \(r=\lfloor n/(\log n)^2\rfloor\). Since \(r^2/(\log r)^8\gg n\), the union bound over at most \(2^n\) choices succeeds. Greedily color an independent set of size \((2-o(1))\log_2 n\) until fewer than \(r\) vertices remain. The first-moment upper bound on the independence number gives the matching lower bound on \(\chi\). Together they give \(\chi(G(n,1/2))\sim n/(2\log_2 n)\) with high probability.</p>
+          <p class="note"><strong>Later result.</strong> The book conjectures \(\mathbb E Y=\Omega(n^2/k^2)\). <a href="https://arxiv.org/abs/1706.01866">Acan and Kahn (2019)</a> disproved it with an \(O(n^2/k^3)\) upper bound, and <a href="https://doi.org/10.1007/s00493-025-00188-6">Griffiths and Mattos (2025)</a> proved the matching lower bound. The largest packing therefore has order \(n^2/k^3\) in expectation and with high probability. Its covered fraction has order \(1/k\).</p>
+          <h3>Sparse case · the four-value window</h3>
+          <p>For \(p=n^{-\alpha}\) with fixed \(\alpha&gt;5/6\), the book proves that \(\chi(G)\) lies in four consecutive values with high probability. The idea is to delete only \(O(\sqrt n)\) vertices to reach a chosen color threshold, then use three fresh colors on those vertices.</p>
+          <details class="proof" open>
+            <summary>Lemma 7.3.4 · from one power of \(n\) to the whole sum</summary>
+            <p>A minimal induced subgraph that requires more than three colors has minimum degree at least 3. If some vertex had at most two neighbors, color the smaller graph and give the vertex an unused color. Thus a bad set on \(t\) vertices contains at least \(r_t=\lceil 3t/2\rceil\) edges. The union bound at size \(t\) is</p>
+            \[
+            \binom nt\binom{\binom t2}{r_t}p^{r_t}
+            \le (C_1 n^{1-3\alpha/2}\sqrt t)^t
+            \le (C_2 n^{-\varepsilon})^t,\qquad
+            \varepsilon=\tfrac32\alpha-\tfrac54>0.
+            \]
+            <p>In the first inequality, the two binomial bounds give a factor \((en/t)^t\) and a factor at most \((e(t-1)p/3)^{r_t}\). The latter base is less than 1 uniformly for \(t\le c\sqrt n\) and large \(n\), so use \(r_t\ge 3t/2\). In the second inequality, \(\sqrt t\le \sqrt c\,n^{1/4}\). Put \(q=C_2 n^{-\varepsilon}\). The bounds are \(q^4,q^5,q^6,\ldots\), so for large \(n\) their sum is at most \(q^4/(1-q)\le 2q^4=o(1)\). Even the infinite series fits under that bound.</p>
+          </details>
+          <div class="lab" id="series-lab">
+            <p class="lab-kicker">Try it · the geometric sum</p>
+            <h3>Why more terms still give \(o(1)\)</h3>
+            <p>Here \(C_2=1\) for illustration. Change \(\alpha\) and \(n\). Look at the ratio between successive terms, then compare the infinite bound with its first term.</p>
+            <div class="fields">
+              <label for="series-alpha">Exponent \(\alpha\) <output id="series-alpha-value">0.90</output><input type="range" min="84" max="100" value="90" id="series-alpha"></label>
+              <label for="series-n">Power \(a\) in \(n=10^a\) <output id="series-n-value">6</output><input type="range" min="2" max="20" value="6" id="series-n"></label>
+            </div>
+            <div class="lab-results" id="series-result" aria-live="polite"></div>
+          </div>
+          <details class="proof"><summary>How the deletion count proves the four-value theorem</summary>
+            <p>Fix a small \(\eta&gt;0\). Take the smallest integer \(u\) with \(\Pr(\chi\le u)\ge\eta\). Let \(D\) be the fewest vertices that must be deleted to make \(G\) \(u\)-colorable. Changing the edges incident to a vertex changes \(D\) by at most one, since you can add that vertex to a deletion set. Also, \(\Pr(D=0)\ge\eta\). If its mean were much larger than \(\sqrt n\), the Azuma lower-tail bound would make probability \(\eta\) impossible. Hence \(\mathbb E D=O_\eta(\sqrt n)\), and a second Azuma bound gives \(D\le c_\eta\sqrt n\) with probability at least \(1-\eta\). By Lemma 7.3.4 the deleted set can be 3-colored with high probability. Together with \(\Pr(\chi&lt;u)&lt;\eta\), this gives \([u,u+3]\) probability at least \(1-2\eta-o(1)\). Choosing the best interval and then sending \(\eta\) to zero proves the claim.</p>
+          </details>
+        </section>
+
+        <section id="settings" class="lesson">
+          <p class="eyebrow">§7.4 · Two general settings</p>
+          <h2>Count the variation you actually reveal</h2>
+          <h3>Blocks of independent coordinates</h3>
+          <p>Fix a partition of the independent coordinates into reveal blocks. Given the past, compare the forecasts for two different answers to the current block. Couple the unknown coordinates by using the same values in both completions. If the statistic changes by at most \(c_i\) for every such pair, the two forecasts differ by at most \(c_i\). The old forecast is an average of the forecasts for the current answers. Its distance from any of them is at most \(c_i\), which is the increment bound Azuma needs.</p>
+          <h3>Adaptive queries and small Bernoulli probabilities</h3>
+          <p>Instead of a fixed order, a decision tree can choose its next independent Bernoulli bit based on answers it has already seen. Suppose a bit has success probability \(p_i\) and can change the final statistic by at most \(c_i\). If the two child forecasts differ by \(b\), then \(|b|\le c_i\) and the two centered increments are \((1-p_i)b\) and \(-p_i b\). Their conditional variance is \(p_i(1-p_i)b^2\), at most \(v_i=p_i(1-p_i)c_i^2\).</p>
+          <p>Bound \(\sum v_i\) along <em>every</em> possible query path by \(\sigma^2\), and let \(C=\max_i c_i\). Theorem 7.4.3 gives</p>
+          \[
+          \Pr(|Y-\mathbb E Y|>a\sigma)
+          \le 2e^{-a^2/[2(1+\varepsilon)]}
+          \quad\text{when}\quad aC<\delta\sigma(1+\varepsilon),
+          \]
+          <p>where \(\delta&gt;0\) depends on \(\varepsilon&gt;0\). In the proof, a Taylor bound on the centered Bernoulli exponential moment keeps the quadratic term and controls the higher terms as long as \(sC\) is small. Induct down the decision tree using the variance budget remaining after each query. The optimizing \(s=a/[\sigma(1+\varepsilon)]\) explains the stated range.</p>
+          <details class="check"><summary>Check yourself · what improves for sparse \(G(n,p)\)?</summary><p>If all \(\binom n2\) edges are queried and effects are at most 1, the variance budget is \(\binom n2p(1-p)\). For \(p\to0\) this gives a scale of order \(n\sqrt p\) in the theorem’s range, compared with order \(n\) from a plain unit increment budget.</p></details>
+        </section>
+
+        <section id="illustrations" class="lesson">
+          <p class="eyebrow">§7.5 · Four illustrations</p>
+          <h2>Find the reveal, then find the cost</h2>
+          <h3>Empty bins</h3>
+          <p>Throw \(n\) independently placed balls into \(n\) bins. A bin is empty with probability \((1-1/n)^n\), so the expected empty count is \(n(1-1/n)^n=n/e+O(1)\). Moving one ball might empty its old bin and fill its new one; if both happen the effects cancel. The empty count therefore changes by at most one. Exposing one ball at a time gives the \(\sqrt n\) scale.</p>
+          <h3>Norm of a random signed sum</h3>
+          <p>For fixed \(\|v_i\|\le1\) and fair independent signs, expose the signs one at a time. The two possible child values of the forecast of \(\|\sum_i\epsilon_i v_i\|\) differ by at most \(2\|v_i\|\), by the reverse triangle inequality. The old forecast is their midpoint. Each increment has magnitude at most \(\|v_i\|\), yielding a sharper bound than using the full range \(2\|v_i\|\).</p>
+          <h3>Hamming neighborhoods</h3>
+          <p>Let \(X=d_H(Z,A)\) for uniform \(Z\) on the cube. One bit flip changes \(X\) by at most one. If \(\Pr(X=0)\ge\eta\), the lower tail gives \(\mathbb E X\le\lambda\sqrt n\) for \(\lambda=\sqrt{2\log(1/\eta)}\). The upper tail then gives \(\Pr(X&gt;2\lambda\sqrt n)\le\eta\). This argument turns a probability at zero into a statement about the whole neighborhood of \(A\).</p>
+          <h3>One step of a matching construction</h3>
+          <p>Start with a \(D\)-regular graph and keep each edge with probability \(1/D\). The isolated kept edges form a matching. For a fixed vertex \(w\), each of its \(D\) incident edges has probability \(p(1-p)^{2D-2}\) of being this matching edge, and these events are disjoint. Thus its probability of being matched is \(e^{-2}+O(1/D)\). For a vertex \(v\), the expected number of neighbors left unmatched is \(D(1-e^{-2})+O(1)\).</p>
+          <p>You can determine the unmatched status of each neighbor \(w\) by checking the \(D\) edges at \(w\). If exactly one is kept, check at most \(D-1\) more edges at its other endpoint. Reuse earlier answers. There are \(O(D^2)\) new queries. A single edge toggle can create or destroy isolated edges involving at most four vertices, so \(C\le4\). Each query contributes \(O(1/D)\) to the variance budget. Theorem 7.4.3 then uses \(\sigma^2=O(D)\) for moderate deviations.</p>
+        </section>
+
+        <section id="talagrand" class="lesson">
+          <p class="eyebrow">§7.6 · Talagrand’s inequality</p>
+          <h2>Put the weight where the differences are</h2>
+          <p>Fix an outcome \(x\) and a target event \(A\). First choose weights \(\alpha_i\) of Euclidean norm one. Then choose a target \(y\in A\) that minimizes the total weight of the coordinates where \(y\) differs from \(x\). The convex distance is the largest cheapest cost you can force.</p>
+          \[
+          \rho(A,x)=\max_{\|\alpha\|_2=1,\ \alpha\ge0}\ \min_{y\in A}
+             \sum_{i:x_i\ne y_i}\alpha_i.
+          \]
+          <p>If every target requires changes inside a particular small group of coordinates, concentrating the weights on that group can give a stronger lower bound than weighting all coordinates equally. This becomes important for certificates in §7.7.</p>
+          <h3>Why the book allows optional ones in \(s\)</h3>
+          <p>For a target \(y\), put \(m(y)_i=\mathbf 1\{x_i\ne y_i\}\). The book allows any binary vector \(s\) with \(s\ge m(y)\) coordinatewise. For instance, reaching \(100\) from \(000\) requires a first-coordinate change. Both \(100\) and \(101\) may represent that option, because the third \(1\) only marks an extra coordinate.</p>
+          <ol class="steps">
+            <li><strong>Fix nonnegative weights first.</strong> The exact mask costs \(\alpha\cdot m(y)\). Each extra \(1\) adds a nonnegative amount. For every padded mask there is a corresponding exact mask costing no more, so the two minima coincide.</li>
+            <li><strong>Now maximize over the weights.</strong> If a weight is negative, taking its absolute value keeps the norm fixed and raises or preserves the cost of <em>every</em> allowed mask. This raises or preserves the cheapest cost too. Nonnegative weights therefore suffice for the maximum, even though a fixed signed vector can have different minima.</li>
+          </ol>
+          <div class="lab" id="masks-lab">
+            <p class="lab-kicker">Try it · exact and padded masks</p>
+            <h3>Can an extra \(1\) help?</h3>
+            <p>Use \(x=000\) and \(A=\{100,010\}\). Start by giving the third coordinate a negative weight, then take absolute values and watch what happens to the cheapest mask. The sliders are normalized together to Euclidean norm one.</p>
+            <div class="fields three">
+              <label for="mask-1">Coordinate 1 <output id="mask-value-1">1</output><input id="mask-1" type="range" min="-4" max="4" value="1"></label>
+              <label for="mask-2">Coordinate 2 <output id="mask-value-2">1</output><input id="mask-2" type="range" min="-4" max="4" value="1"></label>
+              <label for="mask-3">Coordinate 3 <output id="mask-value-3">0</output><input id="mask-3" type="range" min="-4" max="4" value="0"></label>
+            </div>
+            <div class="controls"><button type="button" id="mask-negative">Try a negative weight</button><button type="button" class="subtle" id="mask-absolute">Take absolute values</button><button type="button" class="subtle" id="mask-balanced">Balance the first two</button></div>
+            <p id="mask-summary" class="live" aria-live="polite"></p>
+            <table class="mask-table"><thead><tr><th scope="col">Mask \(s\)</th><th scope="col">Kind</th><th scope="col">Cost \(\alpha\cdot s\)</th></tr></thead><tbody id="mask-rows"></tbody></table>
+          </div>
+          <h3>Why the convex hull appears</h3>
+          <div class="concept-pair">
+            <div><p>For a fixed \(\alpha\), averaging masks cannot decrease their minimum dot product. So you can minimize over their convex hull \(K\). In the pictured two-coordinate example, the exact masks are \((1,0)\) and \((0,1)\). Their average \((1/2,1/2)\) is nearest the origin. Adding \((1,1)\) enlarges the hull on the far side.</p><p>In any dimension, a convex average of padded masks dominates the same average of their exact masks coordinatewise. Both vectors are nonnegative, so the padded average has at least as large a norm. This explains the padding rule directly in the geometry as well.</p></div>
+            <figure class="hull">
+              <svg viewBox="0 0 285 250" role="img" aria-labelledby="hull-title hull-desc">
+                <title id="hull-title">Exact hull and optional padding</title><desc id="hull-desc">The line joining (1,0) and (0,1) and the triangle obtained by adding (1,1) share the nearest point to the origin at (one half, one half).</desc>
+                <path d="M45 201H247 M45 201V20" fill="none" stroke="#567078" stroke-width="1.5"/>
+                <path d="M45 51H195V201Z" fill="#cfe4dc" stroke="#307e73" stroke-width="1.5"/>
+                <path d="M45 51L195 201" fill="none" stroke="#174c55" stroke-width="3"/>
+                <path d="M45 201L120 126" fill="none" stroke="#a36128" stroke-width="2.5" stroke-dasharray="4 4"/>
+                <circle cx="120" cy="126" r="5" fill="#a36128"/>
+                <g fill="#19313c" font-family="system-ui" font-size="14"><text x="31" y="222">0</text><text x="11" y="46">(0,1)</text><text x="181" y="222">(1,0)</text><text x="202" y="49">(1,1)</text><text x="119" y="113">closest</text></g>
+              </svg>
+              <figcaption>Exact masks form the diagonal. Padding adds the shaded region.</figcaption>
+            </figure>
+          </div>
+          <details class="proof"><summary>Theorem 7.6.1 · turn the picture into a proof</summary>
+            <p>Let \(v\) be the point of \(K\) of minimum norm. Every \(s\in K\) satisfies \(v\cdot(s-v)\ge0\), by minimizing the squared norm along the segment from \(v\) towards \(s\). If \(v\ne0\), choose \(\alpha=v/\|v\|_2\). This gives \(\alpha\cdot s\ge\|v\|_2\) for every \(s\in K\). In the other direction, for any unit \(\alpha\), the minimum is at most \(\alpha\cdot v\le\|v\|_2\). If \(v=0\), the same upper bound is zero, and nonnegative weights give a nonnegative cost. Thus \(\rho(A,x)=\min_{v\in K}\|v\|_2\).</p>
+          </details>
+          <h3>The probability bound</h3>
+          \[
+          \mathbb E e^{\rho(A,Z)^2/4}\le \frac{1}{\Pr(A)}
+          \quad\Longrightarrow\quad
+          \Pr(A)\Pr(\rho(A,Z)\ge t)\le e^{-t^2/4}.
+          \]
+          <p>The implication is Markov’s inequality applied to the exponential. If \(A\) already has probability at least \(1/2\), a point at distance \(t\) or more from it has probability at most \(2e^{-t^2/4}\).</p>
+          <details class="proof"><summary>Theorem 7.6.2 · the induction and the role of padding</summary>
+            <p>Write a point as \((x,\omega)\), with \(\omega\) the last coordinate. The fiber \(A_\omega=\{x:(x,\omega)\in A\}\) keeps that coordinate fixed. The projection \(B=\{x:(x,\omega')\in A\text{ for some }\omega'\}\) lets it change. The two choices give masks \((t,0)\) from the fiber and \((s,1)\) from the projection. The padded \(1\) is valid even if the chosen \(\omega'\) happens to equal \(\omega\).</p>
+            <p>Mix the fiber vector with weight \(\lambda\) and the projection vector with weight \(1-\lambda\). The squared last coordinate is \((1-\lambda)^2\). Convexity of squared norm bounds the first part, giving</p>
+            \[
+            \rho(A,(x,\omega))^2\le
+            (1-\lambda)^2+\lambda\rho(A_\omega,x)^2+(1-\lambda)\rho(B,x)^2.
+            \]
+            <p>Keep \(\lambda\) fixed while averaging over \(x\), then use Hölder and the induction bound in the smaller product. With \(r=\Pr(A_\omega)/\Pr(B)\), the result is at most \(\Pr(B)^{-1}e^{(1-\lambda)^2/4}r^{-\lambda}\). For zero-measure fibers use the projection alone. For \(r&gt;0\), minimize by \(\lambda=\max(0,1+2\log r)\). The scalar bound for this choice is \(e^{(1-\lambda)^2/4}r^{-\lambda}\le 2-r\).</p>
+            <p>To check that bound, write \(a=-\log r\). For \(0\le a\le 1/2\), the minimized logarithm is \(a-a^2\). The derivative of \(\log(2-e^{-a})\) is \(1/(2e^a-1)\), which starts at 1 and has derivative at least \(-2\). So it is at least \(1-2a\), proving \(\log(2-e^{-a})\ge a-a^2\). For \(a\ge 1/2\), the minimized logarithm stays at \(1/4\) and the right side \(\log(2-e^{-a})\) increases. Finally average over \(\omega\), putting \(z=\Pr(A)/\Pr(B)\). The result is \((2-z)/\Pr(B)\le1/\Pr(A)\) because \(z(2-z)=1-(1-z)^2\le1\). For one coordinate the moment is \(p+(1-p)e^{1/4}\le 1/p\), where \(p=\Pr(A)\), which starts the induction.</p>
+          </details>
+        </section>
+
+        <section id="certificates" class="lesson">
+          <p class="eyebrow">§7.7 · Applications of Talagrand’s inequality</p>
+          <h2>Prove that a large value has a small witness</h2>
+          <p>Let \(X=h(Z)\) be 1-Lipschitz in the independent coordinates. An \(f(b)\)-coordinate certificate for \(h(y)\ge b\) is a set \(I\) of at most \(f(b)\) coordinates of \(y\) such that every outcome agreeing on \(I\) already has value at least \(b\). The choice of \(I\) may depend on \(y\).</p>
+          <p>Take any low-value point \(z\) with \(h(z)\le b-u\). Change its coordinates in \(I\) to match \(y\), leaving the rest as they were. The repaired point has value at least \(b\), so the value increased by at least \(u\). As one coordinate changes \(h\) by at most one, there were at least \(u\) mismatches on \(I\). Use weight \(1/\sqrt{|I|}\) on \(I\) and zero elsewhere. Every low-value point is now at cost at least \(u/\sqrt{f(b)}\) from \(y\). Apply Talagrand with the low-value set as \(A\).</p>
+          \[
+          \Pr(X\le b-u)\Pr(X\ge b)\le
+          \exp\!\left(-\frac{u^2}{4f(b)}\right).
+          \]
+          <p>At a median \(m\), set \(b=m\) to bound the lower tail since \(\Pr(X\ge m)\ge1/2\). Set \(b=m+u\) to bound the upper tail since \(\Pr(X\le m)\ge1/2\). The denominators use \(f(m)\) and \(f(m+u)\), respectively. For a per-coordinate change bound \(K\), both denominators acquire a factor \(K^2\).</p>
+          <h3>Longest increasing subsequence</h3>
+          <p>Expose independent uniform entries \(Z_1,\ldots,Z_n\). Changing one entry can alter the longest increasing subsequence length by at most one: delete that entry from a subsequence that used it. A displayed subsequence of length \(b\) certifies \(X\ge b\) by revealing exactly its \(b\) entries. Thus \(f(b)=b\). The median is of order \(\sqrt n\), so Talagrand’s bound gives deviations on the \(n^{1/4}\) scale, whereas the plain Azuma bound has scale \(\sqrt n\).</p>
+          <h3>The clique example revisited</h3>
+          <p>For the packing number \(Y\), a certificate for \(Y\ge b\) is the edge set of \(b\) pairwise edge-disjoint cliques, so \(f(b)=b\binom k2\). If \(m\) is the median, take \(u=b=m\). The probability of no clique is at most \(2\exp[-m/(4\binom k2)]\). With the book’s lower bound \(m=\Omega(n^2/k^4)\), the exponent has order at least \(n^2/k^6\), compared with \(n^2/k^8\) in §7.3. The lower bound on the median follows from the mean bound and Azuma, since \(\sqrt{\binom n2}=O(n)\) is smaller than the mean by a factor tending to infinity.</p>
+          <details class="check"><summary>Check yourself · does counting triangles fit directly?</summary><p>Any \(b\) triangles certify a count of at least \(b\) with at most \(3b\) edges. But a single changed edge can create many triangles. Certification and a Lipschitz bound are separate requirements. A largest packing of edge-disjoint triangles has both properties.</p></details>
+        </section>
+
+        <section id="kim-vu" class="lesson">
+          <p class="eyebrow">§7.8 · Kim–Vu polynomial concentration</p>
+          <h2>Measure how many terms one coordinate can influence</h2>
+          <p>Many random counts are sums of products of independent Bernoulli variables. With nonnegative coefficients and degree at most \(k\), write \(Y=\sum_{e}w_e\prod_{i\in e}t_i\). For an index set \(S\), keep the monomials containing all of \(S\), and remove the factors indexed by \(S\). What remains is the mixed derivative \(Y_S\). Its expectation measures the contribution of terms using \(S\) if those variables are forced to be 1.</p>
+          <p>Set \(\mu=\mathbb E Y\), \(E'=\max_{1\le|S|\le k}\mathbb E Y_S\), and \(E=\max(\mu,E')\). With \(N\) independent variables, the theorem gives</p>
+          \[
+          \Pr\bigl(|Y-\mu|>a_k\sqrt{EE'}\,\lambda^k\bigr)
+          \le 2e^2 N^{k-1} e^{-\lambda},\qquad \lambda>1,\quad a_k=8^k\sqrt{k!}.
+          \]
+          <p>For fixed degree, taking \(\lambda\) sufficiently larger than \(\log N\) makes the probability small. You must still check that the resulting deviation is small compared with \(\mu\). The book states the theorem and omits the general proof.</p>
+          <h3>Worked example · triangles through a fixed vertex</h3>
+          <p>Fix \(x\) in \(G(n,p)\). Then \(Y=\sum_{\{i,j\}\subseteq [n]\setminus\{x\}}t_{xi}t_{xj}t_{ij}\), with \(\mu=\binom{n-1}{2}p^3\). A mixed derivative pins down edges of a counted triangle. Here \(N=\binom n2\), the number of edge variables.</p>
+          <table class="mask-table example-table">
+            <thead><tr><th scope="col">Edges pinned</th><th scope="col">Expected derivative</th><th scope="col">Reason</th></tr></thead>
+            <tbody><tr><th scope="row">One incident to \(x\)</th><td>\((n-2)p^2\)</td><td>Choose the third vertex and require two more edges.</td></tr>
+            <tr><th scope="row">One away from \(x\)</th><td>\(p^2\)</td><td>Its endpoints determine the triangle, with two edges left.</td></tr>
+            <tr><th scope="row">Two compatible edges</th><td>\(p\)</td><td>Exactly one edge remains.</td></tr>
+            <tr><th scope="row">All three edges</th><td>\(1\)</td><td>The entire triangle has been pinned.</td></tr></tbody>
+          </table>
+          <p>Incompatible sets give zero. Therefore \(E'=\max((n-2)p^2,1)\). For \(p=n^{-\alpha}\) and \(0&lt;\alpha&lt;2/3\), both \(np^2/\mu=O(n^{\alpha-1})\) and \(1/\mu=O(n^{3\alpha-2})\) tend to zero by powers of \(n\). Put \(\varepsilon=\min(1-\alpha,2-3\alpha)&gt;0\), so \(E' / \mu=O(n^{-\varepsilon})\). For any target relative error \(\delta&gt;0\), choose \(\lambda=c_\delta n^{\varepsilon/6}\), with a sufficiently small fixed \(c_\delta&gt;0\). Then \(a_3\sqrt{\mu E'}\,\lambda^3\le\delta\mu\), and the failure probability is \(\exp[-\Omega(n^{\varepsilon/6})]\). It is small enough to union bound over all \(n\) choices of \(x\).</p>
+        </section>
+
+        <section id="practice" class="lesson">
+          <p class="eyebrow">§7.9 · Practice and oral review</p>
+          <h2>Rebuild the arguments from memory</h2>
+          <p>Say the first step aloud before opening each answer. For the oral exam, practice naming the independent coordinates, the statistic you expose, and the feature that makes the bound useful.</p>
+          <details class="check"><summary>Why can Azuma handle dependent increments?</summary><p>The proof uses a conditional mean-zero property and a uniform bound on the conditional exponential moment. Iterating conditional expectations peels off one increment at a time. It does not factor an unconditional expectation by assuming independence.</p></details>
+          <details class="check"><summary>Where does \(5/6\) enter the sparse coloring proof?</summary><p>The union bound gives a base of order \(n^{1-3\alpha/2}\sqrt{t}\). At the largest relevant \(t=O(\sqrt n)\), this is \(O(n^{5/4-3\alpha/2})\), which goes to zero when \(\alpha&gt;5/6\). The remaining sum is geometric. Then the deletion martingale reduces the leftover graph to that size range.</p></details>
+          <details class="check"><summary>Why is \(\rho(A,00)=1/\sqrt2\) when \(A=\{10,01\}\)?</summary><p>The two exact moves cost \(\alpha_1,\alpha_2\). Their minimum is at most \(1/\sqrt2\) because \(\alpha_1^2+\alpha_2^2=1\). Setting both weights to \(1/\sqrt2\) attains it. The padded mask \(11\) costs their sum for these weights, so it leaves the cheapest cost at \(1/\sqrt2\).</p></details>
+          <details class="check"><summary>What is the certificate for a maximum matching of size at least \(b\)?</summary><p>Reveal the \(b\) edges of any matching of size \(b\). The maximum matching number also changes by at most one per edge toggle. Thus \(f(b)=b\), and Talagrand gives a lower-tail deviation scale of \(\sqrt m\) at median \(m\).</p></details>
+          <details class="check"><summary>How can a polynomial with a large mean fail to concentrate?</summary><p>Take \(Y=t_0\sum_{i=1}^N t_i\), where \(t_0\) is a rare independent gate of probability \(N^{-1/2}\), and all other bits are fair and independent. Then \(\mu=\sqrt N/2\), but \(Y=0\) whenever the gate is off. The derivative in the gate has expectation \(N/2\), so \(E'\) flags the issue.</p></details>
+          <p class="next-links"><a href="../#learn/probability">Probability lectures</a><a href="../#questions">Exam question bank</a><a href="#chapter">Back to chapter start</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="footer"><p>Doctoral Exam Studio · Chapter 7 companion</p><p>Based on Noga Alon and Joel H. Spencer, <cite>The Probabilistic Method</cite>, 4th ed., Wiley, 2016, pp. 103–123.</p></footer>
+  <!-- chapter interactions -->
+</body>
+</html>

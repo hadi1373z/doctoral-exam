@@ -20,6 +20,8 @@ The other subjects retain their confirmed scope: Alon–Spencer Chapters 6, 7, 1
 
 ## Learning resources
 
+- Alon–Spencer Chapter 7: [Book-style reading PDF](textbook/summaries/Chapter_7_Reading_Guide.pdf) and [interactive companion](chapter-7/), with expanded proofs, worked examples and oral practice.
+
 - [Continuous lectures](https://hadi1373z.github.io/doctoral-exam/#lecture): examples, board derivations, proof pictures and source links.
 - [Problem stories and section audit](https://hadi1373z.github.io/doctoral-exam/#algorithms/coverage): 14 assigned algorithmic tasks and 8 additional problem stories; 57 method guides in the full catalog. Individual additional methods within assigned problems have their own amber labels.
 - [Question repository](questions/README.md): 540 required-topic questions, 12 per unit: four doctoral proofs, four examiner challenges, two research investigations and two short oral checks. The 90 cold transfer forms are separate.
